@@ -278,7 +278,7 @@ Pourquoi un fichier séparé : le secrétaire n'a pas besoin d'accéder aux donn
 ### Fichiers
 Tous dans `site/sorties/` (voir l'arborescence au §2.1) :
 - `index.html`, `app.js`, `api.js`, `meteo.js`, `gpx.js`, `admin.js`, `style.css`
-- `config.js` : contient l'URL de l'API (`urlApi`) et l'option `menuBas` (`true` sur le front Cloudflare, `false` sur la démo GitHub ; pour l'essayer ailleurs : `localStorage['sorties-vtt-menu-bas'] = '1'`)
+- `config.js` : contient l'URL de l'API (`urlApi`) et l'option `menuBas` (`true` partout depuis la v35 ; `false` : bandeau d’origine ; pour l’activer sur un appareil malgré `false` : `localStorage['sorties-vtt-menu-bas'] = '1'`)
 - `js/logique/menu-bas.js` (`entreesMenuBas(cal)` : entrées selon `cal.remorque` et `cal.est_admin`, initiales du profil ; `entreeActive(hash)`) et `js/ui/profil.js` (`renderMenuBas`, `renderProfil`, `renderBlocAffichage`) : barre `<nav id="menu-bas">` ajoutée au `body` (classe `avec-menu-bas`), mise à jour à chaque changement d'écran ; route `#/profil`. Le profil réutilise `renderChoixAffichage` (`ui/affichage.js`) et `formPersonnes` / `brancherPersonnes` (`ui/formulaire.js`).
 - `manifest.webmanifest`, `sw.js`, `js/maj-appli.js` (mises à jour de l'appli installée), `js/version.js` (numéro de version en pied de page)
 - **Icônes** : `icones/icone-192.png` et `icone-512.png` (*purpose* `any` : onglet, bandeau, page de connexion, Android), `icone-maskable-192/512.png` (*purpose* `maskable` : le logo tient dans le cercle central qu'Android peut découper), `apple-touch-icon.png` (180 px, iPhone). Toutes viennent de deux images sources de 1024 px, `logo.png` et `logo-maskable.png`, réduites par `npm run icones` (`outils/generer-icones.ps1`, Windows).

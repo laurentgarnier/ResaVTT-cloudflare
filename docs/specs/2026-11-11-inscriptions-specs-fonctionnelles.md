@@ -300,8 +300,8 @@ Le club prête sa remorque à vélos. L'administrateur ouvre ou ferme la page (P
 - **Statistiques** (Admin → Statistiques, par année, pour l'assemblée générale) : réservations validées, jours de prêt, adhérents différents, demandes refusées et annulées, jours bloqués (club / indisponible), jours de prêt par mois.
 - **Données personnelles** : passé la durée de conservation, une réservation perd le nom, le numéro et le commentaire ; dates et état restent pour les statistiques.
 
-### 4.11 Menu du bas et page Profil (front Cloudflare) **[décidé]**
-Sur le front hébergé par Cloudflare seulement (la démo GitHub garde son bandeau actuel) :
+### 4.11 Menu du bas et page Profil **[décidé]**
+Sur tous les fronts (démo GitHub, site Cloudflare de test et de prod) ; une option de `config.js` permet de revenir au bandeau d’origine :
 - **Barre de menu fixe en bas** de l'écran : « 🚵 Sorties » (calendrier), « 🚚 Remorque » si la page est ouverte (avec
   la pastille des demandes en attente pour un gestionnaire), « ⚙ Admin » pour un administrateur ; à droite, les
   **initiales** de l'adhérent dans une pastille de couleur, qui ouvrent sa page Profil. L'entrée de l'écran affiché est
