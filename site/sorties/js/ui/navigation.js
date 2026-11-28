@@ -29,3 +29,10 @@ export function destinationLienCourt(cal, code) {
   const id = idDuCodeCourt(cal ? cal.jours : [], code);
   return id ? `#/sortie/${encodeURIComponent(id)}` : null;
 }
+
+// Présentation du calendrier : la même pour le logo (#/) et pour le retour depuis une sortie (#/jour/<date>) ;
+// date : le jour à montrer (agenda : on y fait défiler ; grille : on y fait défiler ; jour : ce jour-là).
+export function vueDuCalendrier({ disposition, ecranLarge, date = null }) {
+  if (disposition !== 'classique') return { vue: 'variante', date };
+  return { vue: ecranLarge ? 'grille' : 'jour', date };
+}

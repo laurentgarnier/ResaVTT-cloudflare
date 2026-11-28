@@ -1,4 +1,6 @@
 // Formulaire « Créer une sortie » (court, détails facultatifs) et page des personnes du compte.
+import { renderBlocDeparts, brancherBlocDeparts, lireBlocDeparts } from './departs-formulaire.js';
+import { departsDe } from '../logique/departs.js';
 import { echapper } from '../logique/html.js';
 import { creneau as creneauDe, libelleJour } from '../logique/dates.js';
 import { lirePoints, statsTrace } from '../logique/gpx.js';
@@ -39,10 +41,7 @@ export function renderFormulaire({ mode, valeurs, personnes, sortiesMemeCreneau:
         <label><input type="radio" name="creneau" value="apres_midi"${creneau === 'apres_midi' ? ' checked' : ''}>Après-midi</label>
       </div>` : champ('date', 'Jour', valeurs.date, 'type="date" required')}
       <div id="encart-creneau">${creation ? renderEncartCreneau(memes) : ''}</div>
-      <div class="ligne2">
-        ${champ('heure', 'Heure de RDV', valeurs.heure, 'type="time" required')}
-        ${champ('point_rdv', 'Point de RDV', valeurs.point_rdv, 'required maxlength="120"')}
-      </div>
+      ${renderBlocDeparts(valeurs.departs || departsDe(valeurs))}
       ${champ('titre', 'Titre', valeurs.titre, 'required maxlength="80"')}
       ${creation && personnes.length ? `<label>Qui s'inscrit ?</label>
       <div class="choix-personnes">${personnes.map((p, i) => `<label><input type="checkbox" name="personne" value="${echapper(p.id)}"${i === 0 ? ' checked' : ''}> ${echapper(p.nom_affiche)}</label>`).join('')}</div>` : ''}
@@ -103,6 +102,7 @@ export function brancherFormulaire(racine, actions, { mode, sortie, cal }) {
   const form = racine.querySelector('#form-sortie');
   let traces = [];
   let heureTouchee = mode !== 'creer';
+  brancherBlocDeparts(form);
   form.heure.addEventListener('input', () => { heureTouchee = true; });
   form.querySelectorAll('[name="creneau"]').forEach((r) => r.addEventListener('change', () => {
     if (!heureTouchee) form.heure.value = HEURES_DEFAUT[r.value];
@@ -125,7 +125,7 @@ export function brancherFormulaire(racine, actions, { mode, sortie, cal }) {
     ev.preventDefault();
     const bouton = form.querySelector('[type="submit"]');
     bouton.disabled = true;
-    const champs = Object.fromEntries(['heure', 'point_rdv', 'titre', 'lieu', 'km', 'dplus', 'description'].map((c) => [c, form[c].value.trim()]));
+    const champs = { ...Object.fromEntries(['titre', 'lieu', 'km', 'dplus', 'description'].map((c) => [c, form[c].value.trim()])), ...lireBlocDeparts(form) };
     try {
       let id = sortie.id;
       if (mode === 'creer') {

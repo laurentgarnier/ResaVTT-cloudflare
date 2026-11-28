@@ -3,7 +3,6 @@ import { echapper } from '../logique/html.js';
 
 export const DISPOSITIONS = [
   { id: 'classique', libelle: 'Classique', aide: 'Grille de 2 semaines (ou un jour sur téléphone)' },
-  { id: 'frise', libelle: 'Frise', aide: 'Les jours côte à côte, à faire glisser' },
   { id: 'agenda', libelle: 'Agenda', aide: 'Liste à partir d\'aujourd\'hui, mes sorties en tête' },
 ];
 

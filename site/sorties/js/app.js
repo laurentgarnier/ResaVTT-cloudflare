@@ -4,12 +4,13 @@ import { appeler, lireJeton, enregistrerJeton, effacerJeton } from './api.js';
 import { echapper } from './logique/html.js';
 import { renderConnexion, brancherConnexion } from './ui/connexion.js';
 import { renderGrille, renderJour } from './ui/calendrier.js';
-import { renderFrise, renderAgenda } from './ui/calendrier-variantes.js';
+import { renderAgenda } from './ui/calendrier-variantes.js';
 import { messagePartageSortie, messageAnnulationSortie } from './logique/partage.js';
 import { lienWhatsApp } from './logique/modeles.js';
 import { surveillerMisesAJour } from './maj-appli.js';
 import { lireAffichage, enregistrerAffichage, renderSelecteurAffichage, choixAffichage, THEMES } from './ui/affichage.js';
 import { renderMenuBas, renderProfil, renderBlocAffichage } from './ui/profil.js';
+import { ICONE_REMORQUE_PETITE } from './logique/icones.js';
 import { renderSortie, brancherSortie, arreterDiscussion } from './ui/sortie.js';
 import { chargerMeteo, meteoParDate, heuresDuJour } from './ui/meteo-vue.js';
 import { valeursParDefaut, sortiesMemeCreneau, renderFormulaire, brancherFormulaire, renderPersonnes, brancherPersonnes } from './ui/formulaire.js';
@@ -17,7 +18,7 @@ import { creneau as creneauDe } from './logique/dates.js';
 import { renderAdmin, renderCode, brancherAdmin, brancherCode } from './ui/admin.js';
 import { renderRemorque, brancherRemorque } from './ui/remorque.js';
 import { renderEncartInstallation, plateformeDepuis } from './ui/installation.js';
-import { reaffichageAutomatiquePermis, destinationApresConnexion, doitRelireCalendrier, calendrierAChange, INTERVALLE_CALENDRIER_MS, destinationLienCourt } from './ui/navigation.js';
+import { reaffichageAutomatiquePermis, destinationApresConnexion, doitRelireCalendrier, calendrierAChange, INTERVALLE_CALENDRIER_MS, destinationLienCourt, vueDuCalendrier } from './ui/navigation.js';
 import { creerAttente } from './ui/attente.js';
 import { enregistrerCalendrier, lireCalendrierEnCache, oublierCalendrier } from './cache-calendrier.js';
 import { aujourdhuiLocal } from './logique/dates.js';
@@ -136,7 +137,7 @@ const actions = {
 function boutonRemorque(r) {
   if (!r || !r.active) return '';
   const pastille = r.attente ? `<span class="pastille-attente" aria-label="${r.attente} demande${r.attente > 1 ? 's' : ''} en attente">${r.attente}</span>` : '';
-  return `<a class="chip chip-remorque" href="#/remorque">🚚<span class="optionnel"> Remorque</span>${pastille}</a>`;
+  return `<a class="chip chip-remorque" href="#/remorque">${ICONE_REMORQUE_PETITE}<span class="optionnel"> Remorque</span>${pastille}</a>`;
 }
 
 function afficherMenuBas() {
@@ -218,30 +219,30 @@ function premierJourUtile() {
   return etat.cal.aujourdhui;
 }
 
-// Frise et agenda : un seul écran pour l'accueil et pour un jour donné, qu'on fait défiler jusqu'à ce jour.
+// Agenda : un seul écran pour l'accueil et pour un jour donné, qu'on fait défiler jusqu'à ce jour.
 function afficherVariante(racine, date, meteo) {
   const heuresDe = (d) => heuresDuJour(meteo.hourly, d);
-  racine.innerHTML = affichage.disposition === 'frise' ? renderFrise(etat.cal, meteo.parDate, heuresDe) : renderAgenda(etat.cal, meteo.parDate, heuresDe);
+  racine.innerHTML = renderAgenda(etat.cal, meteo.parDate, heuresDe);
   const cible = racine.querySelector(`#jour-${date}`);
   if (!cible) return;
-  if (affichage.disposition === 'frise') {
-    const frise = racine.querySelector('.frise');
-    frise.scrollLeft = cible.offsetLeft - frise.offsetLeft - 8;
-  } else if (date !== etat.cal.aujourdhui) {
+  if (date !== etat.cal.aujourdhui) {
     cible.scrollIntoView({ block: 'start' });
   }
 }
 
-async function afficherCalendrier(racine) {
+// Logo (#/) et retour depuis une sortie ou un formulaire (#/jour/<date>) : même présentation ; date = jour à montrer.
+async function afficherCalendrier(racine, date = null) {
   const meteo = await meteoCourante();
-  if (affichage.disposition !== 'classique') {
-    afficherVariante(racine, etat.cal.aujourdhui, meteo);
-  } else if (window.matchMedia(ECRAN_LARGE).matches) {
-    racine.innerHTML = renderGrille(etat.cal, meteo.parDate, (d) => heuresDuJour(meteo.hourly, d));
-  } else {
-    afficherJour(racine, premierJourUtile(), meteo);
-  }
+  const v = vueDuCalendrier({ disposition: affichage.disposition, ecranLarge: window.matchMedia(ECRAN_LARGE).matches, date });
+  if (v.vue === 'variante') afficherVariante(racine, date || etat.cal.aujourdhui, meteo);
+  else if (v.vue === 'grille') racine.innerHTML = renderGrille(etat.cal, meteo.parDate, (d) => heuresDuJour(meteo.hourly, d));
+  else afficherJour(racine, date || premierJourUtile(), meteo);
   afficherEncartInstallation(racine);
+  // L'encart d'installation, ajouté en tête, a décalé la page : on revient sur le jour visé.
+  if (date && date !== etat.cal.aujourdhui && v.vue !== 'jour') {
+    const cible = racine.querySelector(`#jour-${date}, [data-date="${date}"]`);
+    if (cible) cible.scrollIntoView({ block: 'start' });
+  }
 }
 
 // Installation : l'invite Android est conservée pour un bouton « Installer l'appli ».
@@ -269,7 +270,6 @@ function afficherEncartInstallation(racine) {
 }
 
 function afficherJour(racine, date, meteo) {
-  if (affichage.disposition !== 'classique') return afficherVariante(racine, date, meteo);
   racine.innerHTML = renderJour(etat.cal, date, meteo.parDate, heuresDuJour(meteo.hourly, date));
   const onglet = racine.querySelector('.onglet.on');
   if (onglet) onglet.scrollIntoView({ inline: 'center', block: 'nearest' });
@@ -294,7 +294,7 @@ async function afficherSortie(racine, id) {
   });
   brancherSortie(racine, actions, sortie);
   window.scrollTo(0, 0);
-  const bouton = sortie.statut === 'annulee' ? null : racine.querySelector('a.btn.whatsapp');
+  const bouton = sortie.statut === 'annulee' ? null : racine.querySelector('a.partage-petit, .encart.partage a.btn.whatsapp');
   if (bouton) {
     meteoCourante().then((m) => {
       const plage = m.parDate && m.parDate[sortie.date] ? m.parDate[sortie.date][creneauDe(sortie.heure)] : null;
@@ -401,13 +401,13 @@ const ROUTES = [
   { motif: /^#\/admin\/recurrences\/(.+)$/, afficher: (racine, m) => afficherAdmin(racine, 'recurrences', { regleEditee: decodeURIComponent(m[1]) }) },
   { motif: /^#\/admin\/rappels\/(.+)$/, afficher: (racine, m) => afficherAdmin(racine, 'rappels', { rappelEdite: decodeURIComponent(m[1]) }) },
   { motif: /^#\/admin\/stats(?:\/(\d{4}))?$/, afficher: (racine, m) => afficherAdmin(racine, 'stats', { annee: m[1] ? Number(m[1]) : undefined }) },
-  { motif: /^#\/admin(?:\/(recurrences|fermetures|rappels|parametres|messages))?$/, afficher: (racine, m) => afficherAdmin(racine, m[1] || 'parametres') },
+  { motif: /^#\/admin(?:\/(recurrences|fermetures|rappels|parametres|messages|remorque))?$/, afficher: (racine, m) => afficherAdmin(racine, m[1] || 'parametres') },
   { motif: /^#\/creer\/(\d{4}-\d{2}-\d{2})$/, afficher: (racine, m) => afficherCreation(racine, m[1]) },
   { motif: /^#\/modifier\/(.+)$/, afficher: (racine, m) => afficherModification(racine, decodeURIComponent(m[1])) },
   { motif: /^#\/personnes$/, afficher: (racine) => afficherPersonnes(racine) },
   { motif: /^#\/profil$/, afficher: (racine) => afficherProfil(racine) },
   { motif: /^#\/$/, afficher: (racine) => afficherCalendrier(racine) },
-  { motif: /^#\/jour\/(\d{4}-\d{2}-\d{2})$/, afficher: async (racine, m) => afficherJour(racine, m[1], await meteoCourante()) },
+  { motif: /^#\/jour\/(\d{4}-\d{2}-\d{2})$/, afficher: (racine, m) => afficherCalendrier(racine, m[1]) },
   { motif: /^#\/sortie\/(.+)$/, afficher: (racine, m) => afficherSortie(racine, decodeURIComponent(m[1])) },
   // Lien court des messages : remplacé dans l'historique par l'adresse de la fiche.
   {
@@ -471,13 +471,9 @@ async function relireCalendrierALEcran() {
 
 async function reafficherSansBouger() {
   const y = window.scrollY;
-  const frise = vue().querySelector('.frise');
-  const x = frise ? frise.scrollLeft : null;
   const ouverts = [...vue().querySelectorAll('details')].map((d) => d.open);
   await routerSansAttente();
   vue().querySelectorAll('details').forEach((d, i) => { if (i < ouverts.length) d.open = ouverts[i]; });
-  const friseNeuve = vue().querySelector('.frise');
-  if (friseNeuve && x !== null) friseNeuve.scrollLeft = x;
   window.scrollTo(0, y);
 }
 

@@ -1,5 +1,6 @@
 // Page « Remorque » : calendrier mois par mois, demande de réservation, mes demandes, espace des gestionnaires.
 import { echapper } from '../logique/html.js';
+import { ICONE_REMORQUE_PETITE } from '../logique/icones.js';
 import { semainesDuMois, periodeDuJour, moisVoisin, libelleMois } from '../logique/remorque.js';
 
 const STATUTS = {
@@ -111,7 +112,7 @@ function espaceGestionnaire(d, code) {
 export function renderRemorque(d, { mois, choix = {}, code = {} } = {}) {
   return `<section class="admin remorque">
     <a class="retour" href="#/">‹ Calendrier</a>
-    <h1 style="font-size:20px;margin:0">🚚 Remorque</h1>
+    <h1 class="titre-icone" style="font-size:20px;margin:0">${ICONE_REMORQUE_PETITE} Remorque</h1>
     ${grille(d, mois, choix)}
     ${formulaireDemande(choix)}
     ${mesDemandes(d)}
@@ -186,7 +187,7 @@ export function renderStatsRemorque(s) {
   const max = Math.max(1, ...s.jours_par_mois);
   const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
   return `<div class="bloc stats remorque-stats">
-    <h3>🚚 Remorque ${s.annee}</h3>
+    <h3><span class="titre-icone">${ICONE_REMORQUE_PETITE} Remorque ${s.annee}</span></h3>
     <div class="chiffres">
       <div><b>${s.reservations}</b> réservation${s.reservations > 1 ? 's' : ''}</div>
       <div><b>${s.jours_pret}</b> jour${s.jours_pret > 1 ? 's' : ''} de prêt</div>

@@ -20,35 +20,42 @@ function donnees(tel = '0600000002') {
   return { cal, sortie: cal.jours.flatMap((j) => j.sorties).find((s) => s.id === ID), personnes: cal.personnes };
 }
 
-test('fiche : les deux départs en tête, heure en gras', () => {
+test('fiche : un départ par ligne, icône d\'horloge, heure en gras, tiret avant le lieu, ✎ pour chacun', () => {
   const { sortie, personnes } = donnees();
-  const html = renderSortie(sortie, [], personnes).replace(/ <button[^>]*>✎<\/button>/g, '');
-  assert.match(html, /📍 <b style="color:var\(--txt\)">09:00<\/b> PDL · <b style="color:var\(--txt\)">09:30<\/b> Parking gare/);
+  const html = renderSortie(sortie, [], personnes);
+  assert.match(html, /class="ligne-info"><span class="ico"[^>]*>[\s\S]*?<\/span><b>09:00<\/b> — PDL <button class="lien-plus" data-action="horaire" data-depart="d1"/);
+  assert.match(html, /<b>09:30<\/b> — Parking gare <button class="lien-plus" data-action="horaire" data-depart="d2"/);
 });
 
-test('fiche : « Mon départ » au choix, mon départ actuel présélectionné ; compte d\'une personne inscrite : changer de départ ou se désinscrire', () => {
+test('fiche : inscrit, un bandeau rappelle le départ ; « Modifier mon inscription » rouvre le choix, mon départ présélectionné, changer ou se désinscrire', () => {
   const { sortie, personnes } = donnees();
-  const html = renderInscription(sortie, personnes);
-  assert.match(html, /Mon départ/);
-  assert.match(html, /<input type="radio" name="depart" value="d1"> 09:00 PDL/);
-  assert.match(html, /<input type="radio" name="depart" value="d2" checked> 09:30 Parking gare/);
-  assert.match(html, /<button class="btn p" type="submit" name="choix" value="changer"[^>]*>Changer de départ<\/button>/);
-  assert.match(html, /<button class="btn o" type="submit" name="choix" value="desinscrire"[^>]*>Me désinscrire<\/button>/);
+  const bandeau = renderInscription(sortie, personnes);
+  assert.match(bandeau, /<div class="inscrit-ok"><b>✓ Vous êtes inscrit<\/b><span>Départ 09:30 — Parking gare<\/span><\/div>/);
+  assert.match(bandeau, /data-action="modifier-inscription"[^>]*>Modifier mon inscription<\/button>/);
+  assert.doesNotMatch(bandeau, /name="depart"/);
+  const html = renderInscription(sortie, personnes, { modifier: true });
+  assert.match(html, /D'où partez-vous/);
+  assert.match(html, /<input type="radio" name="depart" value="d1"> 09:00 — PDL/);
+  assert.match(html, /<input type="radio" name="depart" value="d2" checked> 09:30 — Parking gare/);
+  assert.match(html, /<button class="btn p gros-bouton" type="submit" name="choix" value="changer">Changer de départ<\/button>/);
+  assert.match(html, /<button class="btn o bouton-discret" type="submit" name="choix" value="desinscrire">Me désinscrire<\/button>/);
 });
 
 test('fiche : sans inscription, le premier départ est présélectionné ; un seul départ, pas de choix', () => {
   const { sortie, personnes } = donnees('0600000003');
   assert.match(renderInscription(sortie, personnes), /<input type="radio" name="depart" value="d1" checked>/);
-  assert.doesNotMatch(renderInscription({ ...sortie, departs: [sortie.departs[0]] }, personnes), /Mon départ/);
+  assert.match(renderInscription(sortie, personnes), /class="btn p gros-bouton"[^>]*>Je m'inscris<\/button>/);
+  assert.doesNotMatch(renderInscription({ ...sortie, departs: [sortie.departs[0]] }, personnes), /D'où partez-vous/);
 });
 
-test('fiche : inscrits au complet, total en tête, regroupés par départ avec sous-totaux', () => {
+test('fiche : inscrits au complet, total en tête, une colonne par départ avec sous-totaux', () => {
   const { sortie } = donnees();
   const html = renderInscrits(sortie);
   assert.match(html, /Inscrits <span>2 · ordre alphabétique<\/span>/);
-  assert.ok(html.indexOf('PDL · 09:00 — 1') < html.indexOf('Marie'));
-  assert.ok(html.indexOf('Marie') < html.indexOf('Parking gare · 09:30 — 1'));
-  assert.ok(html.indexOf('Parking gare · 09:30 — 1') < html.indexOf('Ben'));
+  assert.match(html, /<div class="inscrits-departs">/);
+  assert.ok(html.indexOf('09:00 — PDL · 1') < html.indexOf('Marie'));
+  assert.ok(html.indexOf('Marie') < html.indexOf('09:30 — Parking gare · 1'));
+  assert.ok(html.indexOf('09:30 — Parking gare · 1') < html.indexOf('Ben'));
 });
 
 test('inscription : appels envoyés selon le formulaire (ajout, changement de départ, retrait)', () => {

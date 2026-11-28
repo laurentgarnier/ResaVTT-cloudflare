@@ -122,7 +122,7 @@ export function bandeHeures(heures) {
   return `<div class="horaire">${heures.map((h) => `<div>${h.heure}h<b>${h.emoji}</b>${h.temp}°<br>${mm(h.pluie_mm)}<br>${h.vent ?? 0} km/h${h.vent_cardinal ? `<br>${orientationVent(h.vent_dir, h.vent_cardinal)}` : ''}</div>`).join('')}</div>`;
 }
 
-// Météo heure par heure d'un jour, à déplier ; dépliée pour aujourd'hui (Classique, Frise et Agenda).
+// Météo heure par heure d'un jour, à déplier ; dépliée pour aujourd'hui (Classique et Agenda).
 export function heuresRepliables(heures, ouvert) {
   if (!heures || !heures.length) return '';
   return `<details class="heures"${ouvert ? ' open' : ''}><summary>⏱ Heure par heure</summary>${bandeHeures(heures)}</details>`;

@@ -9,6 +9,11 @@ const TAILLE_MAX_TRACE = 5 * 1024 * 1024;
 const LONGUEUR_MAX_MESSAGE = 1000;
 const CHAMPS_MODIFIABLES = ['date', 'heure', 'titre', 'point_rdv', 'lieu', 'km', 'dplus', 'description'];
 
+// Autres départs (« HH:MM lieu » par ligne) remis au propre ; lignes illisibles écartées.
+function autresDepartsPropres(texte) {
+  return lireDeparts(texte).map((d) => `${d.heure} ${nettoyer(d.point_rdv, 120)}`).join('\n');
+}
+
 function interdit() {
   return erreurMetier('interdit', 'Action réservée au créateur ou à un administrateur.');
 }
@@ -43,6 +48,7 @@ export function actionSortieCreer(ctx, u, req) {
   const s = {
     date: nettoyer(req.date, 10), heure: nettoyer(req.heure, 5), titre: nettoyer(req.titre, 80), point_rdv: nettoyer(req.point_rdv, 120),
     lieu: nettoyer(req.lieu, 120), km: nettoyer(req.km, 6), dplus: nettoyer(req.dplus, 6), description: nettoyer(req.description, 1000),
+    autres_departs: autresDepartsPropres(req.autres_departs),
   };
   verifierChamps(s);
   if (estPasse(s.date, s.heure, ctx.services.maintenant())) throw invalide('Cette date est déjà passée.');
@@ -66,8 +72,14 @@ export function actionSortieModifier(ctx, u, req) {
   if (!peutModifier(sortiePourDroits(s), u)) throw interdit();
   const champs = {};
   for (const c of CHAMPS_MODIFIABLES) if (req[c] !== undefined) champs[c] = nettoyer(req[c], c === 'description' ? 1000 : 120);
+  if (req.autres_departs !== undefined) champs.autres_departs = autresDepartsPropres(req.autres_departs);
   verifierChamps({ ...s, ...champs });
   ctx.depot.modifier('Sorties', (x) => x.id === s.id, { ...champs, modifie_par: u.nom, modifie_le: horodatage(ctx) });
+  // Un départ retiré : ses inscrits passent au premier départ.
+  if (champs.autres_departs !== undefined) {
+    const valides = new Set(departsDe({ ...s, ...champs }).map((d) => d.id));
+    ctx.depot.modifier('Inscriptions', (i) => i.sortie_id === s.id && i.depart_id && !valides.has(i.depart_id), { depart_id: '' });
+  }
   return null;
 }
 

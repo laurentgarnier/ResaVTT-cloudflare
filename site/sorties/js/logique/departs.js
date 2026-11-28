@@ -21,3 +21,15 @@ export function libelleDeparts(sortie) {
 export function departInscription(inscription) {
   return inscription.depart_id || 'd1';
 }
+
+// Lignes du bloc « Départs » des formulaires (sortie libre, récurrence) : la première donne l'heure et le point de
+// rendez-vous de la sortie, les suivantes (heure et lieu remplis) les autres départs, plusieurs au même horaire permis.
+export function lignesVersDeparts(lignes) {
+  const [premiere = { heure: '', point_rdv: '' }, ...autres] = lignes;
+  const nettoye = (v) => String(v || '').trim();
+  return {
+    heure: nettoye(premiere.heure),
+    point_rdv: nettoye(premiere.point_rdv),
+    autres_departs: autres.filter((l) => nettoye(l.heure) && nettoye(l.point_rdv)).map((l) => `${nettoye(l.heure)} ${nettoye(l.point_rdv)}`).join('\n'),
+  };
+}

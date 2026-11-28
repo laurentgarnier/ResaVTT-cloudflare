@@ -37,17 +37,37 @@ test('onglet fermetures : fermeture existante et formulaire', () => {
   assert.match(html, /name="motif"/);
 });
 
-test('onglet paramètres : numéro WhatsApp et URL de l\'appli', () => {
+test('onglet paramètres : URL de l\'appli et commune ; plus de WhatsApp ni de remorque (dans leurs onglets)', () => {
   const html = renderAdmin(donneesAdmin(), 'parametres');
-  assert.match(html, /name="whatsapp_numero" value="\+33611111111"/);
   assert.match(html, /name="url_appli"/);
   assert.match(html, /Rechercher/);
+  assert.doesNotMatch(html, /name="whatsapp_numero"|name="destinataires_whatsapp"/);
+  assert.doesNotMatch(html, /name="remorque_active"|name="remorque_gestionnaires"/);
 });
 
-test("onglets de l'administration dans l'ordre : Paramètres, Récurrences, Rappels, Messages, Fermetures, Statistiques", () => {
+test('onglet Rappels : qui reçoit le message WhatsApp à poster et le numéro WhatsApp, avec leur bouton d\'enregistrement', () => {
+  const html = renderAdmin(donneesAdmin(), 'rappels');
+  assert.match(html, /<form class="bloc" id="form-whatsapp">/);
+  assert.match(html, /name="destinataires_whatsapp"/);
+  assert.match(html, /name="whatsapp_numero" value="\+33611111111"/);
+  assert.match(html, /Enregistrer/);
+});
+
+test('onglet Remorque : case d\'ouverture et gestionnaires, dans leur propre formulaire', () => {
+  const d = donneesAdmin();
+  d.parametres.remorque_active = 'oui';
+  d.parametres.remorque_gestionnaires = 'a@example.org';
+  const html = renderAdmin(d, 'remorque');
+  assert.match(html, /class="on"[^>]*>Remorque/);
+  assert.match(html, /<form class="bloc" id="form-remorque-reglages">/);
+  assert.match(html, /<input type="checkbox" name="remorque_active" value="oui" checked>/);
+  assert.match(html, /name="remorque_gestionnaires" value="a@example\.org"/);
+});
+
+test("onglets de l'administration dans l'ordre : Paramètres, Récurrences, Rappels, Messages, Fermetures, Remorque, Statistiques", () => {
   const menu = renderAdmin(donneesAdmin(), 'parametres').match(/<nav class="menu-admin">(.*?)<\/nav>/s)[1];
   const titres = [...menu.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]);
-  assert.deepEqual(titres, ['Paramètres', 'Récurrences', 'Rappels', 'Messages', 'Fermetures', 'Statistiques']);
+  assert.deepEqual(titres, ['Paramètres', 'Récurrences', 'Rappels', 'Messages', 'Fermetures', 'Remorque', 'Statistiques']);
 });
 
 test('onglet messages : chaque texte a son propre cadre, titré et relié à sa zone de saisie', () => {
@@ -91,7 +111,11 @@ test("écran d'édition d'une récurrence : seulement son formulaire rempli, ret
   assert.match(html, new RegExp(`data-id="${r.id}"`));
   assert.match(html, /✎ Modifier « Samedi matin »/);
   assert.match(html, /name="nom" value="Samedi matin"/);
-  assert.match(html, />Samedi matin<\/textarea>/);
+  assert.match(html, /<label>Nom de la récurrence<\/label><input name="nom"/);
+  assert.match(html, /Sorties créées : leur nom est celui que les adhérents voient dans l'agenda/);
+  assert.match(html, /<div class="ligne-titre"><input name="titre_sortie" value="Samedi matin" maxlength="80" required aria-label="Sortie 1"><span><\/span><\/div>/);
+  assert.match(html, /<button type="button" class="ajouter-depart" data-action="ajouter-titre">\+ Ajouter une sortie<\/button>/);
+  assert.doesNotMatch(html, /name="titres"/);
   assert.match(html, /href="#\/admin\/recurrences"[^>]*>‹ Récurrences/);
   assert.doesNotMatch(html, /Dimanche matin/);
   assert.doesNotMatch(html, /class="menu-admin"/);
@@ -229,13 +253,22 @@ test("Paramètres : nom de l'association (onglet du navigateur, bandeau, appli i
   assert.match(html, /<label>Nom de l'association[^<]*<\/label><input name="nom_appli" value="Sorties VTT"/);
 });
 
-test("écran d'une récurrence : heure et point de rendez-vous du premier départ, puis les autres départs (un par ligne)", () => {
+test("écran d'une récurrence : bloc Départs (une ligne heure + lieu par départ) ; la liste résume les départs", () => {
   const d = donneesAdmin();
   const r = d.regles.find((x) => x.nom === 'Samedi matin');
   r.autres_departs = '09:30 Parking gare';
   const html = renderAdmin(d, 'recurrences', { regleEditee: r.id });
-  assert.match(html, /<label>Heure du premier départ<\/label>/);
-  assert.match(html, /<label>Point de rendez-vous du premier départ<\/label>/);
-  assert.match(html, /<label for="autres_departs">Autres points de départ \(un par ligne : heure puis lieu, ex\. « 09:30 Parking gare »\)<\/label><textarea id="autres_departs" name="autres_departs"[^>]*>09:30 Parking gare<\/textarea>/);
+  assert.match(html, /<div class="bloc-departs">/);
+  assert.match(html, /name="autre_heure" type="time" value="09:30"[^>]*><input name="autre_lieu" value="Parking gare"/);
   assert.match(renderAdmin(d, 'recurrences'), /09:00 PDL · 09:30 Parking gare/);
+});
+
+test("écran d'une récurrence à plusieurs sorties : une ligne par sortie, ✕ sauf sur la première", () => {
+  const d = donneesAdmin();
+  const r = d.regles.find((x) => x.nom === 'Samedi matin');
+  d.regle_sorties = d.regle_sorties.filter((x) => x.regle_id !== r.id).concat([
+    { regle_id: r.id, ordre: '1', titre: 'Groupe cool' }, { regle_id: r.id, ordre: '2', titre: 'Groupe sportif' }]);
+  const html = renderAdmin(d, 'recurrences', { regleEditee: r.id });
+  assert.equal((html.match(/class="ligne-titre"/g) || []).length, 2);
+  assert.match(html, /value="Groupe sportif" maxlength="80" aria-label="Sortie 2"><button type="button" class="retirer-depart" data-action="retirer-titre"/);
 });

@@ -47,3 +47,15 @@ test('lien court reçu (#/s/<code>) : mène à la fiche de la sortie du calendri
   assert.equal(destinationLienCourt(cal, 'zzzzzz'), null);
   assert.equal(destinationApresConnexion(`#/s/${codeCourt('x')}`), `#/s/${codeCourt('x')}`, 'gardé pendant la connexion');
 });
+
+test('logo (#/) et retour depuis une sortie (#/jour/<date>) : même présentation du calendrier, seul le jour visé change', async () => {
+  const { vueDuCalendrier } = await import('../site/sorties/js/ui/navigation.js');
+  for (const disposition of ['agenda', 'classique']) {
+    for (const ecranLarge of [true, false]) {
+      assert.deepEqual(vueDuCalendrier({ disposition, ecranLarge, date: '2026-11-28' }).vue, vueDuCalendrier({ disposition, ecranLarge }).vue, `${disposition} ${ecranLarge}`);
+    }
+  }
+  assert.deepEqual(vueDuCalendrier({ disposition: 'classique', ecranLarge: true, date: '2026-11-28' }), { vue: 'grille', date: '2026-11-28' });
+  assert.deepEqual(vueDuCalendrier({ disposition: 'classique', ecranLarge: false }), { vue: 'jour', date: null });
+  assert.deepEqual(vueDuCalendrier({ disposition: 'agenda', ecranLarge: true, date: '2026-11-30' }), { vue: 'variante', date: '2026-11-30' });
+});

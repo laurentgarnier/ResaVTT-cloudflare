@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { contexteTest } from './aides/contexte-test.js';
-import { renderFrise, renderAgenda } from '../site/sorties/js/ui/calendrier-variantes.js';
+import { renderAgenda } from '../site/sorties/js/ui/calendrier-variantes.js';
 import { lireAffichage, enregistrerAffichage, renderSelecteurAffichage, DISPOSITIONS, THEMES, ESPACEMENTS } from '../site/sorties/js/ui/affichage.js';
 
 // Marie est inscrite à la sortie du samedi matin du jeu de démonstration.
@@ -18,19 +18,6 @@ function stockage(initial = {}) {
   const m = new Map(Object.entries(initial));
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), m };
 }
-
-test('frise : 14 colonnes côte à côte, jours passés grisés, aujourd\'hui repérable pour y faire défiler', () => {
-  const cal = calendrierMarie();
-  const html = renderFrise(cal, meteoPartout(cal));
-  assert.match(html, /class="frise"/);
-  assert.equal((html.match(/class="col-jour[ "]/g) || []).length, 14);
-  assert.match(html, new RegExp(`id="jour-${cal.aujourdhui}" class="col-jour aujourdhui"`));
-  assert.match(html, /id="jour-2026-11-09" class="col-jour passe"/);
-  assert.match(html, /Boucle des étangs/);
-  assert.match(html, /href="#\/creer\/2026-11-14"/);
-  assert.doesNotMatch(html, /href="#\/creer\/2026-11-09"/);
-  assert.match(html, /💧<strong class="pluie">0,2 mm<\/strong>/);
-});
 
 test('agenda : part d\'aujourd\'hui, heure en tête de chaque sortie, jours sans sortie sur une ligne', () => {
   const cal = calendrierMarie();
@@ -69,7 +56,7 @@ test('affichage : agenda, thème club et espacement compact par défaut ; un cho
   assert.deepEqual(lireAffichage(stockage()), DEFAUT);
   assert.deepEqual(lireAffichage(stockage({ 'sorties-vtt-affichage': '{"disposition":"agenda","theme":"club","espacement":"aere"}' })), { disposition: 'agenda', theme: 'club', espacement: 'aere' });
   assert.deepEqual(lireAffichage(stockage({ 'sorties-vtt-affichage': '{"disposition":"bidon","theme":"contraste","espacement":"bidon"}' })), { ...DEFAUT, theme: 'contraste' });
-  assert.deepEqual(lireAffichage(stockage({ 'sorties-vtt-affichage': '{"disposition":"frise","theme":"foret"}' })), { ...DEFAUT, disposition: 'frise' }, 'Forêt a été retiré : retour au thème par défaut');
+  assert.deepEqual(lireAffichage(stockage({ 'sorties-vtt-affichage': '{"disposition":"frise","theme":"foret"}' })), DEFAUT, 'Frise et Forêt ont été retirés : retour aux valeurs par défaut');
   assert.deepEqual(lireAffichage(stockage({ 'sorties-vtt-affichage': '{"disposition":"classique","theme":"nuit","espacement":"compact"}' })), { disposition: 'classique', theme: 'nuit', espacement: 'compact' }, 'un choix déjà fait est gardé');
   assert.deepEqual(lireAffichage(stockage({ 'sorties-vtt-affichage': 'pas du json' })), DEFAUT);
   assert.deepEqual(lireAffichage({ getItem: () => { throw new Error('bloqué'); } }), DEFAUT);
@@ -77,17 +64,17 @@ test('affichage : agenda, thème club et espacement compact par défaut ; un cho
 
 test('affichage : le choix est mémorisé sur l\'appareil', () => {
   const s = stockage();
-  enregistrerAffichage(s, { disposition: 'frise', theme: 'ardoise', espacement: 'aere' });
-  assert.deepEqual(lireAffichage(s), { disposition: 'frise', theme: 'ardoise', espacement: 'aere' });
-  assert.doesNotThrow(() => enregistrerAffichage({ setItem: () => { throw new Error('plein'); } }, { disposition: 'frise', theme: 'nuit' }));
+  enregistrerAffichage(s, { disposition: 'classique', theme: 'ardoise', espacement: 'aere' });
+  assert.deepEqual(lireAffichage(s), { disposition: 'classique', theme: 'ardoise', espacement: 'aere' });
+  assert.doesNotThrow(() => enregistrerAffichage({ setItem: () => { throw new Error('plein'); } }, { disposition: 'classique', theme: 'nuit' }));
 });
 
-test('sélecteur : trois mises en page, cinq thèmes et deux espacements, le choix courant est marqué', () => {
-  assert.deepEqual(DISPOSITIONS.map((d) => d.id), ['classique', 'frise', 'agenda']);
+test('sélecteur : deux mises en page, cinq thèmes et deux espacements, le choix courant est marqué', () => {
+  assert.deepEqual(DISPOSITIONS.map((d) => d.id), ['classique', 'agenda']);
   assert.deepEqual(THEMES.map((t) => t.id), ['nuit', 'clair', 'contraste', 'club', 'ardoise']);
   assert.deepEqual(ESPACEMENTS.map((e) => e.id), ['compact', 'aere']);
   const html = renderSelecteurAffichage({ disposition: 'agenda', theme: 'clair', espacement: 'aere' });
-  assert.equal((html.match(/data-disposition="/g) || []).length, 3);
+  assert.equal((html.match(/data-disposition="/g) || []).length, 2);
   assert.equal((html.match(/data-theme-choix="/g) || []).length, 5);
   assert.equal((html.match(/data-espacement="/g) || []).length, 2);
   assert.match(html, /data-espacement="aere" aria-pressed="true"/);
@@ -100,17 +87,6 @@ test('agenda : le résumé météo d\'un jour donne aussi le vent en km/h et son
   const cal = calendrierMarie();
   const html = renderAgenda(cal, meteoPartout(cal));
   assert.match(html, /class="meteo-mini"><span class="plage"><small>Matin<\/small> ☀️ 4–6° · 💧0 mm · 🌬 10 km\/h <span class="vent-dir" title="Vent de secteur SO">/);
-});
-
-test('frise : météo heure par heure dépliée pour aujourd\'hui, repliée pour les autres jours à venir, absente des jours passés', () => {
-  const cal = calendrierMarie();
-  const heures = (date) => [{ heure: '09', temp: date === cal.aujourdhui ? 3 : 7, pluie_proba: 0, pluie_mm: 0.4, vent: 12, vent_dir: 90, vent_cardinal: 'E', code: 0, emoji: '☀️' }];
-  const html = renderFrise(cal, meteoPartout(cal), heures);
-  const colonne = (date) => { const d = html.indexOf(`id="jour-${date}"`); return html.slice(d, html.indexOf('</section>', d)); };
-  assert.match(colonne(cal.aujourdhui), /<details class="heures" open><summary>⏱ Heure par heure<\/summary><div class="horaire"><div>09h<b>☀️<\/b>3°<br><strong class="pluie">0,4 mm<\/strong><br>12 km\/h/);
-  assert.match(colonne('2026-11-14'), /<details class="heures"><summary>⏱ Heure par heure<\/summary><div class="horaire"><div>09h<b>☀️<\/b>7°/);
-  assert.doesNotMatch(colonne('2026-11-09'), /class="heures"/);
-  assert.doesNotMatch(renderFrise(cal, null, () => null), /class="heures"/);
 });
 
 test('agenda : un jour à venir sans sortie affiche quand même sa météo (utile pour décaler une sortie) ; un jour passé, non', () => {

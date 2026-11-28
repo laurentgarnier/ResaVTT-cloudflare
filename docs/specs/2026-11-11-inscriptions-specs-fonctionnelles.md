@@ -109,11 +109,11 @@ Sur téléphone, les cartes s'affichent les unes sous les autres et l'appli ouvr
 **Mises en page et thèmes à l'essai [décidé : à tester avant de choisir]**
 Un bouton **🎨** dans l'en-tête permet à chacun de choisir, pour son appareil uniquement, une mise en page du calendrier, un thème et un espacement. Le choix est mémorisé sur l'appareil. Par défaut, l'appli s'ouvre en mise en page **Agenda**, avec le thème **Club** (aux couleurs du logo) et l'espacement **Compact** **[décidé]** ; les autres restent au choix dans 🎨. Un choix déjà fait sur un appareil est gardé.
 - **Classique** : la grille des deux semaines (une carte par jour) ; sur téléphone, un jour à la fois avec les onglets de jours.
-- **Frise** (horizontale) : les 14 jours en colonnes côte à côte, qu'on fait glisser du doigt, avec un repère entre les deux semaines. L'appli s'ouvre sur aujourd'hui, ou sur le jour visé par un lien. Sur téléphone, une colonne occupe presque tout l'écran et laisse voir le bord du jour suivant. Chaque jour à venir propose la météo heure par heure, dépliée pour aujourd'hui et repliée pour les autres jours.
 - **Agenda** : une liste qui part d'aujourd'hui.
+- La mise en page **Frise** (jours côte à côte, à faire glisser) a été retirée le 28/11/2026, jugée peu pratique ; un appareil qui l'avait choisie passe en Agenda **[décidé]**.
   - En tête, **« Mes prochaines sorties »** : les sorties à venir où l'une des personnes du compte est inscrite, avec un accès direct.
   - Chaque sortie commence par **son heure**, en gros, suivie du titre, du lieu, des distances et des inscrits.
-  - Chaque jour donne sa météo résumée sur une ligne pour le matin et une pour l'après-midi. Comme en Frise, chaque jour à venir, avec ou sans sortie, propose aussi la météo **heure par heure** (« ⏱ Heure par heure »), dépliée pour aujourd'hui et à déplier pour les autres jours **[décidé]**.
+  - Chaque jour donne sa météo résumée sur une ligne pour le matin et une pour l'après-midi. Chaque jour à venir, avec ou sans sortie, propose aussi la météo **heure par heure** (« ⏱ Heure par heure »), dépliée pour aujourd'hui et à déplier pour les autres jours **[décidé]**.
   - Les jours sans sortie ont le même cadre que les autres jours, plus court : « Aucune sortie », « + Créer » et la météo du matin et de l'après-midi (utile pour décaler une sortie).
   - Les jours passés de la quinzaine sont repliés sous « Jours passés ».
 - **Thèmes** (pour toute l'appli) :
@@ -130,19 +130,36 @@ Un bouton **🎨** dans l'en-tête permet à chacun de choisir, pour son apparei
 Une fois les essais faits, le club pourra garder une seule mise en page et un seul thème, ou laisser le choix à chacun.
 
 ### 4.4 Une sortie
-**Ce qui est affiché :**
-- le **titre** (par exemple « Samedi matin – Cool ») ;
-- l'heure et le **point de rendez-vous** ; pour une sortie récurrente à **plusieurs points de départ**, chaque départ avec son heure (« 📍 09:00 PDL · 09:30 Parking gare ») ;
-- le lieu ou le secteur de la sortie ;
-- le **kilométrage** et le **dénivelé** prévus ;
-- un badge **« Récurrente »** ou **« Proposée par Paul »** ;
-- les **traces GPX** proposées **[décidé]**. Pour chacune, l'appli affiche :
-  - le nom ;
-  - la **distance** et le **dénivelé positif cumulé**, calculés automatiquement à partir de la trace ;
-  - une **petite carte fixe, sans interaction**, qui montre le tracé. Sur téléphone, la trace tient sur une ligne et la carte s'ouvre au toucher ;
-  - un bouton « Télécharger » ;
-- la **liste complète des inscrits**, sur deux colonnes et par ordre alphabétique, pour faire l'appel au départ. Le nom de qui a fait l'inscription n'est pas affiché **[décidé]**. Un bouton **« M'inscrire »** ou **« Me désinscrire »**, avec un choix des personnes du compte ;
-- la **discussion** (voir 4.6), avec le nombre de messages.
+**Ce qui est affiché, dans cet ordre [décidé le 28/11/2026]** : l'essentiel, l'inscription, vient tout de suite après
+l'en-tête, pour des adhérents peu familiers du numérique.
+1. **En-tête** : le **titre** et le secteur sur une ligne (« Samedi matin · Vallon des Hiboux »), un badge
+   **« Récurrente »** ou **« Proposée par Paul »** ; pour le créateur d'une sortie libre (ou un administrateur), juste
+   en dessous, sur sa ligne, un petit bouton vert « 📲 Partager sur WhatsApp » (message prêt, avec la météo) ; puis **une ligne par départ**, en grand, avec une icône d'horloge,
+   l'heure en gras, un tiret et le point de rendez-vous (« 🕘 **09:00** — PDL ») et, pour une sortie récurrente,
+   « ✎ changer l'heure » (un ✎ par départ s'il y en a plusieurs) ; le kilométrage et le dénivelé sur leur ligne ;
+   la description.
+2. **La liste complète des inscrits**, par ordre alphabétique, pour faire l'appel au départ ; pour plusieurs départs,
+   une colonne par départ avec son nombre d'inscrits. Le nom de qui a fait l'inscription n'est pas affiché
+   **[décidé]**.
+3. **L'inscription** :
+   - pas encore inscrit : un **gros bouton rouge « Je m'inscris »** sur toute la largeur. Avec plusieurs départs,
+     la question « D'où partez-vous ? » (grands boutons ronds, le premier départ présélectionné) ; avec un compte
+     famille, « Qui vient ? » (grandes cases à cocher, le titulaire coché) et le bouton compte les personnes
+     (« Je m'inscris : 2 personnes ») ; les deux questions sont numérotées quand il y a les deux ;
+   - inscrit : un **bandeau vert** rappelle qui est inscrit (« ✓ Vous êtes inscrit », ou « ✓ Laurent et Léo sont
+     inscrits ») et le départ choisi. À côté, sur la même ligne (deux colonnes), un bouton discret : « Me désinscrire » (une personne, un départ)
+     ou « Modifier mon inscription », qui rouvre les questions telles qu'elles sont (décocher tout le monde =
+     se désinscrire ; « Ne rien changer » referme).
+4. **La discussion** (voir 4.6), avec le nombre de messages.
+5. **Les traces GPX [décidé]**, une carte par trace sur deux colonnes : à gauche le nom, qui l'a proposée
+   (« Proposée par Ben », « Proposée par vous », « Trace de la récurrence ») et la **distance** et le **dénivelé
+   positif cumulé** (calculés à partir de la trace) ; à droite les boutons empilés « ▸ Voir » (ouvre la petite carte
+   fixe sous toute la largeur, puis « ▾ Masquer »), « ⬇ Télécharger » et, pour son auteur, le créateur ou un
+   administrateur, « ✕ Retirer » en rouge (avec confirmation). Puis le bouton « 🗺 Proposer une trace » pour les
+   inscrits.
+6. Pour le créateur (ou un administrateur) : « ✎ Modifier », « Annuler la sortie ».
+   Juste après la création, l'invitation à prévenir le club reste en haut de la fiche ; une sortie annulée affiche
+   son motif en haut.
 
 **Ouverture et clôture des inscriptions :**
 - On peut s'inscrire dès que la sortie existe et jusqu'à l'**heure du rendez-vous** **[choix du rédacteur]**.
@@ -206,30 +223,31 @@ La météo est celle de la demi-journée de la sortie, déjà connue du téléph
   - un pictogramme et la température ;
   - la **quantité de pluie en mm** **[décidé]**, cumulée sur la plage, **en gras dès qu'elle dépasse 0 mm** **[décidé]** (partout où la pluie est affichée, heure par heure comprise) ;
   - le **vent en km/h** et son **orientation** **[décidé]** : le secteur d'où il vient (N, NE, E, SE, S, SO, O, NO) et une flèche dans le sens où il souffle. L'orientation retenue est celle de l'heure où le vent est le plus fort.
-- **Heure par heure :** la météo **heure par heure** (de 6 h à 21 h) : pictogramme, température, pluie en mm, vent en km/h et orientation. Dans toutes les mises en page (Classique sur PC et sur téléphone, Frise, Agenda), chaque jour à venir la propose à déplier (« ⏱ Heure par heure »), dépliée pour aujourd'hui **[décidé]**.
+- **Heure par heure :** la météo **heure par heure** (de 6 h à 21 h) : pictogramme, température, pluie en mm, vent en km/h et orientation. Dans toutes les mises en page (Classique sur PC et sur téléphone, Agenda), chaque jour à venir la propose à déplier (« ⏱ Heure par heure »), dépliée pour aujourd'hui **[décidé]**.
 - Au-delà de l'horizon de prévision fiable, l'appli affiche « Prévision indisponible ».
 - **Pas de météo pour les jours passés** **[décidé]**.
 
 ### 4.8 Page d'administration (administrateurs uniquement)
 
-Les onglets sont, dans cet ordre **[décidé]** : **Paramètres** (ouvert par défaut), **Récurrences**, **Rappels**, **Messages**, **Fermetures**, **Statistiques**.
+Les onglets sont, dans cet ordre **[décidé]** : **Paramètres** (ouvert par défaut), **Récurrences**, **Rappels**, **Messages**, **Fermetures**, **Remorque**, **Statistiques**. Depuis le 28/11/2026, les réglages du message WhatsApp des rappels (qui le reçoit pour le poster, numéro WhatsApp à ouvrir) sont dans l'onglet **Rappels**, et l'ouverture de la remorque et ses gestionnaires dans l'onglet **Remorque**, chacun avec son bouton « Enregistrer ».
 
 Dans l'onglet **Messages**, chaque texte réglable (partage d'une nouvelle sortie, annulation par l'adhérent, objet et texte du mail d'annulation automatique, message WhatsApp d'annulation automatique) a son propre cadre, avec un titre en gras au-dessus de sa zone de saisie et, en dessous, la liste complète de ses repères (`{{titre}}`, `{{date}}`, etc.) **[décidé]**.
 
 **Sorties récurrentes** **[décidé]**
 - Créer, modifier, suspendre ou supprimer une **règle récurrente**. Une règle comprend :
+  - son **nom** (« Nom de la récurrence », par exemple « Samedi matin ») ;
   - le jour de la semaine et l'heure de rendez-vous ;
   - le point de rendez-vous ;
   - éventuellement d'**autres points de départ**, chacun avec son heure (voir ci-dessous) ;
   - la **fréquence** : toutes les semaines, toutes les 2 semaines, etc., avec une date de départ ;
-  - la **liste des sorties générées**, chacune avec son titre et éventuellement un kilométrage, un dénivelé, une description ou une trace par défaut.
+  - la **liste des sorties générées**, chacune avec son titre et éventuellement un kilométrage, un dénivelé, une description ou une trace par défaut. Dans l'écran de la récurrence, « Sorties créées » : une ligne par sortie, « + Ajouter une sortie », ✕ pour retirer (pas la première) ; leur nom est celui que les adhérents voient dans l'agenda.
 - Règles initiales **[décidé]**, chacune avec **un seul créneau** (une sortie générée) et le rendez-vous à **PDL**, le point de rendez-vous du club :
   - **Samedi matin**, 9 h, chaque semaine ;
   - **Samedi après-midi**, 14 h, chaque semaine ;
   - **Dimanche matin**, 9 h, chaque semaine.
 - Une règle peut toujours générer plusieurs sorties (par exemple une par groupe de niveau) si le club le souhaite plus tard.
-- **Plusieurs points de départ [décidé]** : une sortie récurrente peut partir de plusieurs endroits à des heures différentes (ex. 09:00 PDL, 09:30 Parking gare). Elle reste **une seule sortie** : une fiche, une discussion, une liste complète des inscrits. Détail : `docs/superpowers/specs/2026-11-20-departs-multiples-design.md`.
-  - Dans l'écran de la récurrence, l'heure et le point de rendez-vous sont ceux du **premier départ** ; une zone « Autres points de départ » en prend un par ligne (« 09:30 Parking gare »). Les sorties déjà générées gardent leurs départs, comme leur heure.
+- **Plusieurs points de départ [décidé]** : une sortie, **récurrente ou libre** (depuis le 28/11/2026), peut partir de plusieurs endroits, à la même heure ou à des heures différentes (ex. 09:00 PDL, 09:00 Mairie, 09:30 Parking gare). Elle reste **une seule sortie** : une fiche, une discussion, une liste complète des inscrits. Détail : `docs/superpowers/specs/2026-11-20-departs-multiples-design.md`.
+  - Dans l'écran d'une récurrence comme dans celui d'une sortie libre (création et modification), le même bloc **« Départs »** : une ligne heure + lieu par départ, « + Ajouter un départ », ✕ pour retirer une ligne (pas la première). Aucun contrôle : plusieurs départs au même horaire font autant de lignes ; une ligne incomplète est ignorée. Le premier départ donne l'heure de la sortie (matin ou après-midi, fermeture des inscriptions). Les sorties déjà générées d'une récurrence gardent leurs départs, comme leur heure. Retirer un départ d'une sortie libre renvoie ses inscrits au premier départ ; à la création, le créateur est inscrit au premier départ.
   - Sur la fiche, l'adhérent choisit **« Mon départ »** (présélection : son départ actuel, sinon le premier). Les personnes d'un compte inscrites ensemble partent du **même départ** ; on peut ensuite en changer (« Changer de départ » pour un compte d'une personne).
   - La liste des inscrits donne le **total**, puis les inscrits **regroupés par départ** avec un sous-total, par ordre alphabétique.
   - Les inscriptions ferment à l'heure de la sortie (son premier départ). L'heure de chaque départ se change séparément (✎ à côté de chacun).
@@ -291,7 +309,7 @@ Le rappel unique du jeudi est remplacé par des rappels réglés **par récurren
 - Si l'envoi échoue, les destinataires des alertes sont prévenus.
 
 ### 4.10 Réservation de la remorque **[décidé]**
-Le club prête sa remorque à vélos. L'administrateur ouvre ou ferme la page (Paramètres : case « Proposer la réservation de la remorque ») et désigne les gestionnaires par leur email.
+Le club prête sa remorque à vélos. L'administrateur ouvre ou ferme la page (onglet Remorque de l'administration : case « Proposer la réservation de la remorque ») et désigne les gestionnaires par leur email. Fermer la page la ferme pour tout le monde ; les données sont gardées.
 - **Bouton « 🚚 Remorque »** dans le bandeau quand la page est ouverte. Pour un gestionnaire, une pastille orange donne le nombre de demandes en attente.
 - **Calendrier** mois par mois, sans limite dans le temps, une ligne par semaine du lundi au dimanche. Couleurs (palette contrastée) : libre ; **demandée** orange ; **réservée** rouge ; **bloquée** gris foncé avec cadenas. Aujourd'hui est entouré. Toucher un jour pris affiche sa période (le nom du demandeur et le commentaire ne sont visibles que de lui et des gestionnaires) ; toucher deux jours libres prépare la demande (début puis fin).
 - **Demande** (du, au inclus, pour quoi faire) : refusée si elle chevauche une demande en attente, une réservation ou un blocage, ou si elle commence avant aujourd'hui. Les gestionnaires sont prévenus par email. « Mes demandes » liste les demandes et leur état ; une demande en attente ou une réservation à venir peut être annulée (gestionnaires prévenus).
@@ -302,8 +320,8 @@ Le club prête sa remorque à vélos. L'administrateur ouvre ou ferme la page (P
 
 ### 4.11 Menu du bas et page Profil **[décidé]**
 Sur tous les fronts (démo GitHub, site Cloudflare de test et de prod) ; une option de `config.js` permet de revenir au bandeau d’origine :
-- **Barre de menu fixe en bas** de l'écran : « 🚵 Sorties » (calendrier), « 🚚 Remorque » si la page est ouverte (avec
-  la pastille des demandes en attente pour un gestionnaire), « ⚙ Admin » pour un administrateur ; à droite, les
+- **Barre de menu fixe en bas** de l'écran : « Sorties » (vélo dessiné au trait), « Remorque » (remorque porte-VTT dessinée) si la page est ouverte (avec
+  la pastille des demandes en attente pour un gestionnaire), « Admin » (engrenage) pour un administrateur ; à droite, les
   **initiales** de l'adhérent dans une pastille de couleur, qui ouvrent sa page Profil. L'entrée de l'écran affiché est
   soulignée.
 - **Le bandeau du haut** ne garde que le logo et le nom de l'association : les boutons Affichage, Personnes, Admin et

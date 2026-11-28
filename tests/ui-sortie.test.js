@@ -22,9 +22,9 @@ test('détail du samedi matin : 22 noms triés, sans « (par … ) »', () => {
   assert.doesNotMatch(html, /\(par /);
   assert.match(html, /Inscrits <span>22 · ordre alphabétique<\/span>/);
   assert.match(html, /09:30/);
-  assert.match(html, /modifié par Ben/);
+  assert.match(html, /Heure modifiée par Ben/);
   assert.match(html, /inter-rocher\.gpx/);
-  assert.match(html, /M&#39;inscrire|M'inscrire/);
+  assert.match(html, /Je m'inscris/);
 });
 
 test('discussion : les 2 derniers messages et un lien vers les précédents', () => {
@@ -69,7 +69,10 @@ test('sortie libre, vue par son créateur : bouton « Partager sur WhatsApp » a
   const { sortie, messages, personnes } = donnees('libre-etangs', '0600000003'); // Ludo, créateur
   const partage = { texte: '🚵 Nouvelle sortie : Boucle des étangs\n👉 lien' };
   const html = renderSortie(sortie, messages, personnes, { partage });
-  assert.match(html, /<a class="btn whatsapp" href="https:\/\/wa\.me\/\?text=Nouvelle%20sortie[^"]*" target="_blank" rel="noopener">📲 Partager sur WhatsApp<\/a>/);
+  // Petit bouton sur sa ligne, juste sous le badge « Proposée par … », avant les départs.
+  assert.match(html, /<span class="badge[^"]*">Proposée par Ludo<\/span><\/div>\s*<div class="ligne-partage"><a class="partage-petit" href="https:\/\/wa\.me\/\?text=Nouvelle%20sortie[^"]*" target="_blank" rel="noopener">📲 Partager sur WhatsApp<\/a><\/div>/);
+  assert.ok(html.indexOf('ligne-partage') < html.indexOf('class="ligne-info"'));
+  assert.doesNotMatch(html, /class="btn whatsapp"/);
   assert.doesNotMatch(html, /Prévenir le club/);
   assert.match(renderSortie(sortie, messages, personnes, { partage, nouvelle: true }), /Prévenir le club[\s\S]*📲 Partager sur WhatsApp/);
 });
@@ -135,9 +138,70 @@ test('fiche : « Proposer une trace » (une ou plusieurs) seulement pour un insc
   t.appel('trace_ajouter', { jeton: ben, sortie_id: id, nom_fichier: 'boucle-ben.gpx', contenu: gpx, km: '20', dplus: '300' });
   const chezBen = vue(ben);
   assert.match(chezBen, /<label class="btn o proposer-trace">🗺 Proposer une trace<input type="file" accept="\.gpx,application\/gpx\+xml" multiple hidden data-proposer-trace><\/label>/);
-  assert.match(chezBen, /boucle-ben\.gpx[\s\S]*?Proposée par Ben[\s\S]*?✕ Retirer/);
+  assert.match(chezBen, /boucle-ben\.gpx[\s\S]*?Proposée par vous[\s\S]*?✕ Retirer/);
   const chezMarie = vue(marie);
   assert.match(chezMarie, /data-proposer-trace/);
+  // Deux colonnes : à gauche nom, auteur, distances ; à droite les boutons empilés.
+  assert.match(chezMarie, /<div class="trace" data-trace="[^"]+"><div class="trace-infos"><div class="trace-nom">boucle-ben\.gpx<\/div><div class="meta">Proposée par Ben<\/div><div class="trace-chiffres">20 km · 300 m D\+<\/div><\/div><div class="trace-boutons"><button data-carte="[^"]+">▸ Voir<\/button><button data-telecharger="[^"]+">⬇ Télécharger<\/button><\/div>/);
+  assert.match(chezMarie, /Traces GPX <span>2<\/span>/, 'la trace de la récurrence et celle de Ben');
   const blocTrace = chezMarie.slice(chezMarie.indexOf('boucle-ben.gpx'), chezMarie.indexOf('carte-trace', chezMarie.indexOf('boucle-ben.gpx')));
   assert.doesNotMatch(blocTrace, /✕ Retirer/, 'Marie ne retire pas la trace de Ben');
+});
+
+test("ordre de la fiche : en-tête (avec le partage WhatsApp du créateur), inscrits, inscription, discussion, traces, puis Modifier / Annuler", () => {
+  const { sortie, messages, personnes } = donnees('libre-etangs', '0600000003');
+  const html = renderSortie(sortie, messages, personnes, { partage: { texte: 'x' } });
+  const pos = (motif) => { const i = html.search(motif); assert.ok(i >= 0, String(motif)); return i; };
+  const ordre = [/<h1>/, /Partager sur WhatsApp/, /id="inscrits"/, /id="zone-inscription"/, /id="discussion"/, /Traces GPX/, /data-action="annuler"/].map(pos);
+  assert.deepEqual(ordre, [...ordre].sort((a, b) => a - b));
+});
+
+test("en-tête : nom et secteur sur une ligne, l'heure avec l'icône d'horloge et un tiret avant le lieu, les distances sur leur ligne", () => {
+  const { sortie, messages, personnes } = donnees('R:sm:2026-11-14:1');
+  const html = renderSortie(sortie, messages, personnes);
+  assert.ok(html.includes(`<h1>${sortie.titre}${sortie.lieu ? ` · ${sortie.lieu}` : ''}</h1>`));
+  assert.ok(html.includes(`<b>${sortie.heure}</b> — ${sortie.point_rdv}`));
+  assert.match(html, /class="ligne-info"><span class="ico"[^>]*>[\s\S]*?<\/span>\d+ km/);
+  assert.match(html, /✎ changer l'heure/);
+});
+
+test('compte famille : « Qui vient ? » en grandes cases (titulaire coché par défaut), bouton qui compte les personnes ; inscrits : un bandeau avec leurs noms', async () => {
+  const { libelleBoutonInscription } = await import('../site/sorties/js/ui/sortie.js');
+  const t = contexteTest();
+  const jeton = t.connecter('0611111111');
+  const id = 'R:sm:2026-11-21:1';
+  const vue = () => {
+    const cal = t.appel('calendrier', { jeton }).data;
+    return { sortie: cal.jours.flatMap((j) => j.sorties).find((s) => s.id === id), personnes: cal.personnes };
+  };
+  const avant = vue();
+  assert.equal(avant.personnes.length, 2);
+  const html = renderInscription(avant.sortie, avant.personnes);
+  assert.match(html, /Qui vient \?/);
+  assert.equal((html.match(/<label class="grande-case"><input type="checkbox" name="personne"/g) || []).length, 2);
+  assert.ok(html.includes(`<input type="checkbox" name="personne" value="${avant.personnes[0].id}" checked>`));
+  assert.match(html, /Je m'inscris : 1 personne</);
+  t.appel('inscription', { jeton, sortie_id: id, personne_ids: avant.personnes.map((p) => p.id), inscrit: true });
+  const apres = vue();
+  const bandeau = renderInscription(apres.sortie, apres.personnes);
+  assert.ok(bandeau.includes(`✓ ${apres.personnes[0].nom_affiche} et ${apres.personnes[1].nom_affiche} sont inscrits`));
+  assert.match(bandeau, /Modifier mon inscription/);
+  assert.match(renderInscription(apres.sortie, apres.personnes, { modifier: true }), /Enregistrer : 2 personnes/);
+  assert.equal(libelleBoutonInscription({ n: 0, deja: true, seul: false }), 'Me désinscrire');
+  assert.equal(libelleBoutonInscription({ n: 3, deja: false, seul: false }), "Je m'inscris : 3 personnes");
+  assert.equal(libelleBoutonInscription({ n: 1, deja: false, seul: true }), "Je m'inscris");
+});
+
+test("compte d'une personne, un départ : inscrit → bandeau « Vous êtes inscrit » et « Me désinscrire » discret", () => {
+  const { sortie, personnes } = donnees('R:sm:2026-11-14:1', '0600000003');
+  const inscrite = { ...sortie, inscrits: [...sortie.inscrits, { personne_id: personnes[0].id, nom_affiche: personnes[0].nom_affiche, a_moi: true }] };
+  const html = renderInscription(inscrite, personnes);
+  assert.match(html, /<div class="inscrit-ok"><b>✓ Vous êtes inscrit<\/b><\/div>/);
+  assert.match(html, /<button class="btn o bouton-discret" type="submit" name="choix" value="desinscrire">Me désinscrire<\/button>/);
+});
+
+test('inscrit : le bandeau « Vous êtes inscrit » et le bouton à côté, sur une même ligne en deux colonnes', () => {
+  const { sortie, personnes } = donnees('R:sm:2026-11-14:1', '0600000003');
+  const inscrite = { ...sortie, inscrits: [...sortie.inscrits, { personne_id: personnes[0].id, nom_affiche: personnes[0].nom_affiche, a_moi: true }] };
+  assert.match(renderInscription(inscrite, personnes), /^<div class="inscrit-ligne"><div class="inscrit-ok">[\s\S]*<\/div><form id="form-inscription"[\s\S]*Me désinscrire<\/button><\/form><\/div>$/);
 });
