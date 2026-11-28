@@ -81,3 +81,22 @@ test('tic signé : les sorties récurrentes manquantes de la quinzaine sont gén
   assert.deepEqual(await r.json(), { ok: true });
   assert.ok((await chargerTables(env.DB, ['Sorties'])).Sorties.some((s) => s.id === 'R:sm:2026-11-21:1'));
 });
+
+test('tâche planifiée (prod) : le tic tourne sans la passerelle, par le même chemin signé que /tic', async () => {
+  const env = await envWorker();
+  await (await import('../worker/contexte.js')).executer(env, (ctx) => ctx.depot.supprimer('Sorties', (s) => s.id === 'R:sm:2026-11-21:1'));
+  const enAttente = [];
+  await worker.scheduled({ cron: '5 * * * *', scheduledTime: env.maintenant().getTime() }, env, { waitUntil: (p) => enAttente.push(p) });
+  await Promise.all(enAttente);
+  assert.ok((await chargerTables(env.DB, ['Sorties'])).Sorties.some((s) => s.id === 'R:sm:2026-11-21:1'));
+});
+
+test('tâche planifiée sans secret : rien n\'est exécuté', async () => {
+  const env = await envWorker();
+  delete env.SECRET_PASSERELLE;
+  await (await import('../worker/contexte.js')).executer(env, (ctx) => ctx.depot.supprimer('Sorties', (s) => s.id === 'R:sm:2026-11-21:1'));
+  const enAttente = [];
+  await worker.scheduled({ cron: '5 * * * *' }, env, { waitUntil: (p) => enAttente.push(p) });
+  await Promise.all(enAttente);
+  assert.equal((await chargerTables(env.DB, ['Sorties'])).Sorties.some((s) => s.id === 'R:sm:2026-11-21:1'), false);
+});

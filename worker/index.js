@@ -11,7 +11,7 @@ import { ticNoyau } from '../backend/noyau/automate.js';
 import { executer } from './contexte.js';
 import { adherentsPourRequete } from './adherents.js';
 import { creerPasserelle } from './passerelle-client.js';
-import { verifier } from './crypto.js';
+import { verifier, signer } from './crypto.js';
 import { ONGLETS_REQUETE } from './depot-d1.js';
 
 const CORS = {
@@ -96,7 +96,20 @@ export class VerrouSorties {
 
 const memoiresSansVerrou = new WeakMap(); // sans Durable Object (tests) : mémoire par environnement
 
-export default {
+// Tâche planifiée Cloudflare (prod : [triggers] de l'environnement) : le tic passe par le même chemin que celui de la
+// passerelle, une requête POST /tic signée avec le secret, traitée par le Durable Object comme les autres.
+async function ticPlanifie(envCloudflare) {
+  if (!envCloudflare.SECRET_PASSERELLE) return;
+  const c = JSON.stringify({ action: 'tic' });
+  const h = (envCloudflare.maintenant ? envCloudflare.maintenant() : new Date()).getTime();
+  const s = await signer(envCloudflare.SECRET_PASSERELLE, h, c);
+  await travailleur.fetch(new Request('https://tache-planifiee/tic', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ h, s, c }) }), envCloudflare);
+}
+
+const travailleur = {
+  scheduled(evenement, envCloudflare, execution) {
+    execution.waitUntil(ticPlanifie(envCloudflare));
+  },
   async fetch(request, envCloudflare) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     if (request.method === 'GET') return new Response('API Sorties VTT : OK', { headers: { 'Content-Type': 'text/plain; charset=utf-8', ...CORS } });
@@ -106,3 +119,5 @@ export default {
     return traiterPost(request, environnement(envCloudflare), memoiresSansVerrou.get(envCloudflare));
   },
 };
+
+export default travailleur;

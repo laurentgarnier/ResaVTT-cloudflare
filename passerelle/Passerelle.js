@@ -2,6 +2,8 @@
  *   doPost      : adherents_lire (lecture seule du fichier des adhérents) et mail_envoyer (MailApp).
  *   ticHoraire  : appelle toutes les heures l'adresse /tic du Worker (le compte Cloudflare n'a plus de Cron Trigger).
  *   installer   : crée le déclencheur horaire de ticHoraire (sans doublon).
+ *   autoriser   : demande les autorisations (fichier des adhérents, mails) sans déclencheur : en prod, le tic est
+ *                 lancé par la tâche planifiée Cloudflare, ne pas exécuter installer.
  * Chaque échange est signé : enveloppe { h: horodatage, s: HMAC-SHA256 hexadécimal de « h.c », c: contenu JSON },
  * refusée si la signature est fausse ou date de plus de 5 minutes.
  *
@@ -104,4 +106,10 @@ function installer() {
   });
   ScriptApp.newTrigger('ticHoraire').timeBased().everyHours(1).create();
   Logger.log('Déclencheur horaire ticHoraire installé.');
+}
+
+// Prod : à exécuter une fois depuis l'éditeur pour accorder les autorisations, puis vérifier le journal d'exécution.
+function autoriser() {
+  var adherents = lireAdherents();
+  Logger.log('Autorisations accordées : ' + adherents.length + ' adhérents lus, ' + MailApp.getRemainingDailyQuota() + ' mails encore possibles aujourd’hui.');
 }

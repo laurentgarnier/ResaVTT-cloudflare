@@ -242,6 +242,22 @@ est recopiée aux mêmes chemins, suivie de `npm test` et `npm run cf:deployer`.
 aussi le Worker (`urlApi`) ; l'ancien déploiement Apps Script reste en place, son adresse est en commentaire dans
 `config.js`.
 
+### Environnements test et prod **[décidé le 28/11/2026]**
+Même code, deux jeux de ressources : voir `docs/MISE-EN-PROD.md` (tableau comparatif et étapes).
+- **Test** : compte Cloudflare personnel, Worker `resavtt-essai`, D1 `resavtt-essai`, site `resavtt-essai-site`
+  (et la démo GitHub), passerelle de test en mode essai, tic par le déclencheur Apps Script. Configuration de premier
+  niveau de `worker/wrangler.toml` et `wrangler.jsonc`.
+- **Prod** : compte Cloudflare du club, Worker `sorties-api`, D1 `sorties-prod`, KV `sorties-prod-traces`, site
+  `sorties` (`sorties.corbasvtt.workers.dev`), passerelle du compte Google du club sur le vrai fichier des adhérents
+  (`MODE_ESSAI = non`), secret distinct. Sections `[env.prod]` / `"env": {"prod"}` ; commandes `cf:deployer:prod`,
+  `cf:site:prod`, `cf:prod:initialiser` (`outils/cf-prod.js` : paramètres et textes recopiés du test, adresses vidées).
+- **Tic de prod** : `[env.prod.triggers] crons = ["5 * * * *"]` ; le gestionnaire `scheduled` du Worker signe une
+  requête `POST /tic` avec le secret et la fait traiter par le Durable Object, comme celle de la passerelle. Sans
+  secret, rien n'est exécuté. La passerelle de prod n'a pas de déclencheur (`autoriser` au lieu de `installer`).
+- **Choix de l'API par le site** : `site/sorties/config.js` → `reglagesPour(hote)` : `*.corbasvtt.workers.dev` ou
+  `corbasvtt.fr` → prod (API de prod, pas d'indice de démo sur l'écran de connexion) ; `localhost` → `/api` ; toute
+  autre adresse → test.
+
 ## 9. Quotas (offres gratuites)
 
 | Service | Limite | Usage attendu (80 adhérents) |

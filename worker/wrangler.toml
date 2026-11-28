@@ -26,3 +26,31 @@ class_name = "VerrouSorties"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["VerrouSorties"]
+
+# ---------------------------------------------------------------------------------------------------------------
+# Production (compte Cloudflare du club « corbasvtt ») : npm run cf:deployer:prod. Mêmes fichiers, autres ressources.
+# Les valeurs « A_REMPLIR » sont posées à la mise en service (docs/MISE-EN-PROD.md). Secret à poser une fois :
+#   npx wrangler secret put SECRET_PASSERELLE -c worker/wrangler.toml --env prod   (secret différent de celui du test)
+[env.prod]
+name = "sorties-api"
+account_id = "A_REMPLIR_ID_COMPTE_CORBASVTT"
+
+# Le compte du club a ses tâches planifiées libres : le tic tourne ici, sans déclencheur Apps Script.
+[env.prod.triggers]
+crons = ["5 * * * *"]
+
+[[env.prod.d1_databases]]
+binding = "DB"
+database_name = "sorties-prod"
+database_id = "A_REMPLIR_ID_D1_PROD"
+
+[[env.prod.kv_namespaces]]
+binding = "TRACES"
+id = "A_REMPLIR_ID_KV_PROD"
+
+[env.prod.vars]
+URL_PASSERELLE = "A_REMPLIR_URL_PASSERELLE_PROD"
+
+[[env.prod.durable_objects.bindings]]
+name = "VERROU"
+class_name = "VerrouSorties"

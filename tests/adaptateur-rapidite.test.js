@@ -64,7 +64,7 @@ test("écriture puis relecture dans la même requête : la relecture voit l'écr
   const { post } = installer({ sheetsAvance: true });
   const jeton = post({ action: 'connexion', telephone: '0600000002' }).data.jeton;
   const cal = post({ action: 'calendrier', jeton }).data;
-  const sortie = cal.jours.find((j) => j.sorties.length >= 2).sorties[0];
+  const sortie = cal.jours.find((j) => j.date > cal.aujourdhui && j.sorties.length >= 2).sorties[0]; // un jour à venir : inscriptions ouvertes
   const r = post({ action: 'inscription', jeton, sortie_id: sortie.id, personne_ids: [cal.personnes[0].id], inscrit: true, avec_calendrier: true });
   assert.equal(r.ok, true, JSON.stringify(r));
   const apres = r.calendrier.jours.flatMap((j) => j.sorties).find((s) => s.id === sortie.id);

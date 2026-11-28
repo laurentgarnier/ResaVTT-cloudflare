@@ -1,9 +1,17 @@
-// Site de l'essai Cloudflare : fichiers statiques du dossier site/ (Pages, désormais servi comme un Worker de fichiers).
-// Publier : npm run cf:site. L'API est un autre Worker (worker/wrangler.toml).
+// Site statique (dossier site/), servi comme un Worker de fichiers. L'API est un autre Worker (worker/wrangler.toml).
+//   test : npm run cf:site       → resavtt-essai-site.lologar69.workers.dev (compte personnel)
+//   prod : npm run cf:site:prod  → sorties.corbasvtt.workers.dev (compte du club ; account_id posé à la mise en service)
+// Le site reconnaît son environnement à son adresse (site/sorties/config.js).
 {
   "name": "resavtt-essai-site",
   "compatibility_date": "2026-11-23",
   "assets": {
     "directory": "site"
+  },
+  "env": {
+    "prod": {
+      "name": "sorties",
+      "account_id": "A_REMPLIR_ID_COMPTE_CORBASVTT"
+    }
   }
 }
