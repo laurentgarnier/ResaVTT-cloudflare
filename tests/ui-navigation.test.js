@@ -55,7 +55,7 @@ test('logo (#/) et retour depuis une sortie (#/jour/<date>) : même présentatio
       assert.deepEqual(vueDuCalendrier({ disposition, ecranLarge, date: '2026-11-28' }).vue, vueDuCalendrier({ disposition, ecranLarge }).vue, `${disposition} ${ecranLarge}`);
     }
   }
-  assert.deepEqual(vueDuCalendrier({ disposition: 'classique', ecranLarge: true, date: '2026-11-28' }), { vue: 'grille', date: '2026-11-28' });
+  assert.deepEqual(vueDuCalendrier({ disposition: 'classique', ecranLarge: true, date: '2026-11-28' }), { vue: 'jour', date: '2026-11-28' }, 'Classique sur PC aussi : carrousel des jours et jour sélectionné');
   assert.deepEqual(vueDuCalendrier({ disposition: 'classique', ecranLarge: false }), { vue: 'jour', date: null });
   assert.deepEqual(vueDuCalendrier({ disposition: 'agenda', ecranLarge: true, date: '2026-11-30' }), { vue: 'variante', date: '2026-11-30' });
 });

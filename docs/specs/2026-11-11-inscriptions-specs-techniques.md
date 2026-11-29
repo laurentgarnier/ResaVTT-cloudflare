@@ -289,7 +289,7 @@ La page de confidentialité est commune au site : `site/confidentialite.html`.
 
 ### Mise en page
 - Mise en page inspirée de la capture fournie : **thème sombre**, une carte par jour, des encadrés de sortie à l'intérieur, une couleur d'accent vive pour les boutons d'action.
-- **Sur PC** : une grille de 7 colonnes.
+- **Classique** (PC et téléphone) : carrousel des jours (`ongletsJours`) et jour sélectionné (`renderJour`), largeur limitée à 760 px sur PC. `renderGrille` (grille de 7 colonnes) n'est plus appelée.
 - **Sur téléphone** : une colonne, avec défilement automatique jusqu'au jour courant.
 
 **Mises en page et thèmes à l'essai** (spec fonctionnelle §4.3)
@@ -297,7 +297,7 @@ La page de confidentialité est commune au site : `site/confidentialite.html`.
 - `ui/calendrier-variantes.js` : `renderAgenda(cal, meteoParDate, heures)`. Il réutilise les briques de `ui/calendrier.js` (encadré de sortie, météo, bande heure par heure). Chaque jour porte l'ancre `id="jour-AAAA-MM-JJ"`.
 - **Liens courts** (`logique/liens.js`, partagé avec le serveur) : `codeCourt(id)` (FNV-1a 32 bits ramené à 6 caractères en base 36), `lienSortie(urlAppli, id)` → `…/#/s/<code>`, utilisé par les rappels et les messages de partage. La route `#/s/<code>` retrouve la sortie du calendrier (`idDuCodeCourt`, `destinationLienCourt`) et la remplace dans l'historique par `#/sortie/<id>`. Un test vérifie l'absence de collision sur un an de récurrences.
 - **Message WhatsApp** (`courrierWhatsApp`) : `miseEnFormeWhatsApp` met la date des lignes « 🚵 date – titre » entre astérisques (gras WhatsApp), écrit « Voir la sortie et s'inscrire : » devant le lien des lignes « 👉 », retire le retrait, puis `sansEmojis`.
-- Les routes `#/` et `#/jour/AAAA-MM-JJ` affichent la même présentation (`vueDuCalendrier` de `ui/navigation.js`) : en Agenda et en Classique sur PC, la page défile jusqu'au jour visé ; en Classique sur téléphone, le jour visé (ou aujourd'hui) est affiché seul.
+- Les routes `#/` et `#/jour/AAAA-MM-JJ` affichent la même présentation (`vueDuCalendrier` de `ui/navigation.js`) : en Agenda, la page défile jusqu'au jour visé ; en Classique (PC et téléphone), le jour visé (ou aujourd'hui) est affiché sous le carrousel.
 - **Thèmes** : l'attribut `data-theme` sur `<html>` redéfinit les variables de couleur (`--bg`, `--card`, `--acc`, `--sur-acc`, `--fond-bleu`, `--ombre`…). Le thème Nuit correspond aux valeurs de `commun/theme.css`. Les fonds des badges, encarts et traces passent par ces variables ; seuls restent écrits en dur le blanc des pastilles d’initiales, le dégradé du thème Clair et le bandeau rouge du thème Club (texte et puces en blanc). La balise `theme-color` suit le thème choisi.
 - **Espacement** : l'attribut `data-espacement` sur `<html>` (`compact` ou `aere`). Les règles `:root[data-espacement="aere"]` de `style.css` ne changent que la mise en forme, jamais le HTML produit : en Agenda, en-tête du jour en bandeau, sorties séparées par un filet, jours plus espacés ; au-delà de 1000 px, `.agenda` passe de 720 à 1200 px et chaque jour devient une grille à deux colonnes (date et météo sur 300 px, sorties à droite) ; en Classique, sections soulignées et encadrés plus grands.
 

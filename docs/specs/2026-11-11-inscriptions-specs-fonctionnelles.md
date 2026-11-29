@@ -108,7 +108,7 @@ Sur téléphone, les cartes s'affichent les unes sous les autres et l'appli ouvr
 
 **Mises en page et thèmes à l'essai [décidé : à tester avant de choisir]**
 Un bouton **🎨** dans l'en-tête permet à chacun de choisir, pour son appareil uniquement, une mise en page du calendrier, un thème et un espacement. Le choix est mémorisé sur l'appareil. Par défaut, l'appli s'ouvre en mise en page **Agenda**, avec le thème **Club** (aux couleurs du logo) et l'espacement **Compact** **[décidé]** ; les autres restent au choix dans 🎨. Un choix déjà fait sur un appareil est gardé.
-- **Classique** : la grille des deux semaines (une carte par jour) ; sur téléphone, un jour à la fois avec les onglets de jours.
+- **Classique** : sur PC comme sur téléphone, un **carrousel des 14 jours** (jour et numéro, avec le badge du nombre de sorties) et, en dessous, les informations du jour sélectionné (météo, sorties du matin et de l'après-midi, « + Créer une sortie ») **[décidé le 29/11/2026]**. La grille des deux semaines n'est plus utilisée.
 - **Agenda** : une liste qui part d'aujourd'hui.
 - La mise en page **Frise** (jours côte à côte, à faire glisser) a été retirée le 28/11/2026, jugée peu pratique ; un appareil qui l'avait choisie passe en Agenda **[décidé]**.
   - En tête, **« Mes prochaines sorties »** : les sorties à venir où l'une des personnes du compte est inscrite, avec un accès direct.

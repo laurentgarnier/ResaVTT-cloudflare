@@ -3,7 +3,7 @@ import { CONFIG } from '../config.js';
 import { appeler, lireJeton, enregistrerJeton, effacerJeton } from './api.js';
 import { echapper } from './logique/html.js';
 import { renderConnexion, brancherConnexion } from './ui/connexion.js';
-import { renderGrille, renderJour } from './ui/calendrier.js';
+import { renderJour } from './ui/calendrier.js';
 import { renderAgenda } from './ui/calendrier-variantes.js';
 import { messagePartageSortie, messageAnnulationSortie } from './logique/partage.js';
 import { lienWhatsApp } from './logique/modeles.js';
@@ -207,7 +207,6 @@ function partirDuCache() {
   return true;
 }
 
-const ECRAN_LARGE = '(min-width: 900px)';
 
 async function meteoCourante() {
   const p = etat.cal.parametres;
@@ -233,9 +232,8 @@ function afficherVariante(racine, date, meteo) {
 // Logo (#/) et retour depuis une sortie ou un formulaire (#/jour/<date>) : même présentation ; date = jour à montrer.
 async function afficherCalendrier(racine, date = null) {
   const meteo = await meteoCourante();
-  const v = vueDuCalendrier({ disposition: affichage.disposition, ecranLarge: window.matchMedia(ECRAN_LARGE).matches, date });
+  const v = vueDuCalendrier({ disposition: affichage.disposition, date });
   if (v.vue === 'variante') afficherVariante(racine, date || etat.cal.aujourdhui, meteo);
-  else if (v.vue === 'grille') racine.innerHTML = renderGrille(etat.cal, meteo.parDate, (d) => heuresDuJour(meteo.hourly, d));
   else afficherJour(racine, date || premierJourUtile(), meteo);
   afficherEncartInstallation(racine);
   // L'encart d'installation, ajouté en tête, a décalé la page : on revient sur le jour visé.
