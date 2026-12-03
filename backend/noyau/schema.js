@@ -20,6 +20,7 @@ export const ONGLETS = {
   Journal: ['horodatage', 'type', 'detail'],
   Rappels: ['id', 'nom', 'regle_ids', 'jour', 'heure', 'mail', 'whatsapp', 'actif', 'objet', 'texte'],
   Bilan: ['sortie_id', 'date', 'heure', 'statut', 'participants'],
+  Adherents: ['telephone', 'nom', 'email', 'actif', 'admin', 'admin_remorque'], // Cloudflare autonome : la liste des adhérents
   Remorque: ['id', 'debut', 'fin', 'statut', 'motif', 'commentaire', 'demandeur_tel', 'demandeur_nom', 'traite_par', 'traite_le', 'cree_le'],
 };
 
@@ -41,7 +42,8 @@ export const PARAMETRES_DEFAUT = {
   url_appli: '',
   contact_rgpd: '',
   remorque_active: 'non', // « oui » : bouton Remorque dans le bandeau
-  remorque_gestionnaires: '', // emails des gestionnaires de la remorque, séparés par des virgules
+  mail_fournisseur: 'google', // envoi des mails : « google » (passerelle Apps Script) ou « brevo »
+  mail_expediteur: '', // adresse d'expédition validée chez Brevo
 };
 
 // Les booléens peuvent revenir de Sheets en booléen ou en texte.

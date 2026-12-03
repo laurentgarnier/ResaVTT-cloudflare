@@ -8,10 +8,12 @@ import { TRACES_DEMO } from '../../backend/noyau/traces-demo.js';
 export const PORTEUR = { nom: 'Porteur', telephone: '+33611111111', email: 'porteur@example.org' };
 
 // vierge : comme une nouvelle installation (faux adhérents seulement), au lieu du jeu de démonstration complet.
-export function contexteTest({ maintenant = new Date(2026, 10, 12, 20, 0), porteur = PORTEUR, aujourdhui = '2026-11-12', vierge = false } = {}) {
+// adherentsEnBase : les adhérents sont dans la table Adherents (Cloudflare autonome), au lieu du fichier Google.
+export function contexteTest({ maintenant = new Date(2026, 10, 12, 20, 0), porteur = PORTEUR, aujourdhui = '2026-11-12', vierge = false, adherentsEnBase = false } = {}) {
   const donnees = vierge ? creerDonneesVierges(porteur) : creerDonneesDemo(aujourdhui, porteur);
   const depot = creerDepotMemoire(donnees.tables);
   const adherents = donnees.adherents;
+  if (adherentsEnBase) depot.ajouter('Adherents', adherents.map((a) => ({ telephone: a.telephone, nom: a.nom, email: a.email || '', actif: a.actif, admin: a.admin, admin_remorque: false })));
   const mails = [];
   const fichiers = new Map();
   const horloge = { maintenant };
@@ -19,7 +21,7 @@ export function contexteTest({ maintenant = new Date(2026, 10, 12, 20, 0), porte
   let mailEnEchec = null;
   const ctx = {
     depot,
-    adherents: { lire: () => adherents.map((a) => ({ ...a })) },
+    adherents: adherentsEnBase ? { enBase: true, lire: () => depot.lire('Adherents') } : { lire: () => adherents.map((a) => ({ ...a })) },
     services: {
       maintenant: () => new Date(horloge.maintenant.getTime()),
       uuid: () => `uuid-${++compteur}`,

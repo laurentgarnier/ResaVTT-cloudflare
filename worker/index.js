@@ -45,15 +45,17 @@ async function api(request, env, memoire) {
   } catch (e) {
     return json({ ok: false, erreur: 'requete_invalide', message: 'Requête invalide.' });
   }
-  let adherents;
+  // Mode base (appli autonome) : les adhérents sont dans D1 ; sinon, la liste vient de la passerelle (fichier Google).
+  const enBase = env.ADHERENTS === 'base';
+  let adherents = [];
   try {
-    adherents = await adherentsPourRequete(env, requete, { memoire });
+    if (!enBase) adherents = await adherentsPourRequete(env, requete, { memoire });
   } catch (e) {
     if (e.code) return json({ ok: false, erreur: e.code, message: e.message });
     throw e;
   }
   const onglets = TABLES_PAR_ACTION[requete.action] || ONGLETS_REQUETE;
-  const reponse = await executer(env, (ctx) => traiter(requete, ctx), { onglets, adherents });
+  const reponse = await executer(env, (ctx) => traiter(requete, ctx), { onglets, adherents, adherentsEnBase: enBase });
   if (requete.mesure) reponse.mesure = { total_ms: Date.now() - debut, serveur: 'cloudflare' };
   return json(reponse);
 }
@@ -66,8 +68,9 @@ async function tic(request, env, memoire) {
     && await verifier(env.SECRET_PASSERELLE, enveloppe.h, String(enveloppe.c), enveloppe.s, maintenant);
   if (!valide) return json({ ok: false, erreur: 'refuse', message: 'Signature absente ou invalide.' }, 401);
   // Comme sur Google, la purge s'appuie sur la liste fraîche des adhérents (cache seulement si la passerelle échoue).
-  const adherents = await adherentsPourRequete(env, { action: 'tic' }, { forcer: true, memoire });
-  await executer(env, (ctx) => ticNoyau(ctx), { onglets: ONGLETS_BILAN, adherents });
+  const enBase = env.ADHERENTS === 'base';
+  const adherents = enBase ? [] : await adherentsPourRequete(env, { action: 'tic' }, { forcer: true, memoire });
+  await executer(env, (ctx) => ticNoyau(ctx), { onglets: ONGLETS_BILAN, adherents, adherentsEnBase: enBase });
   return json({ ok: true });
 }
 

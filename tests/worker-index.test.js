@@ -100,3 +100,17 @@ test('tâche planifiée sans secret : rien n\'est exécuté', async () => {
   await Promise.all(enAttente);
   assert.equal((await chargerTables(env.DB, ['Sorties'])).Sorties.some((s) => s.id === 'R:sm:2026-11-21:1'), false);
 });
+
+test('mode base (ADHERENTS=base) : adhérents lus dans D1, sans passerelle ; connexion, calendrier et tic fonctionnent', async () => {
+  const env = await envWorker();
+  env.ADHERENTS = 'base';
+  env.passerelle.adherents = async () => { throw new Error('la passerelle ne doit pas être appelée'); };
+  await (await import('../worker/contexte.js')).executer(env, (ctx) => ctx.depot.ajouter('Adherents', env.adherents.map((a) => ({ telephone: a.telephone, nom: a.nom, email: a.email || '', actif: true, admin: a.admin === true || a.admin === 'TRUE', admin_remorque: false }))));
+  const r = await (await post(env, { action: 'connexion', telephone: '0600000002' })).json();
+  assert.equal(r.ok, true, JSON.stringify(r));
+  const cal = await (await post(env, { action: 'calendrier', jeton: r.data.jeton })).json();
+  assert.equal(cal.data.moi.nom, 'Ben');
+  assert.equal((await tic(env)).status, 200);
+  const inconnu = await (await post(env, { action: 'connexion', telephone: '0699999999' })).json();
+  assert.equal(inconnu.erreur, 'numero_inconnu');
+});

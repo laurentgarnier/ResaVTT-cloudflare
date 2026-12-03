@@ -12,33 +12,38 @@
 import { assurerSchema, chargerTables, creerDepotEnregistreur, appliquerChangements, ONGLETS_REQUETE } from './depot-d1.js';
 import { sha256Hex } from './crypto.js';
 import { TRACES_DEMO } from '../backend/noyau/traces-demo.js';
+import { envoyerMail } from './envoi-mails.js';
 
 export const MAX_PASSES = 8;
 const ERREUR_TECHNIQUE = { ok: false, erreur: 'erreur_interne', message: 'Erreur technique, réessayez.' };
 
 class BesoinExterieur extends Error {}
 
-// Nom d'expéditeur des mails : le nom de l'association (paramètre nom_appli), comme sur Google.
-function nomExpediteur(depot) {
-  const ligne = depot.lire('Parametres').find((l) => l.cle === 'nom_appli');
-  const nom = ligne ? String(ligne.valeur).trim() : '';
-  return nom || 'Sorties VTT';
+const parametre = (depot, cle) => {
+  const ligne = depot.lire('Parametres').find((l) => l.cle === cle);
+  return ligne ? String(ligne.valeur).trim() : '';
+};
+
+// Nom d'expéditeur des mails : le nom de l'association (paramètre nom_appli), comme sur Google. Fournisseur d'envoi
+// et adresse d'expédition : réglages de l'administration (lus au moment du mail, dans l'état de la requête).
+function reglagesMail(depot) {
+  return { name: parametre(depot, 'nom_appli') || 'Sorties VTT', fournisseur: parametre(depot, 'mail_fournisseur') || 'google', expediteur: parametre(depot, 'mail_expediteur') };
 }
 
-function creerContexte({ depot, adherents, maintenant, uuid, connus, besoins, effets }) {
+function creerContexte({ depot, adherents, adherentsEnBase, maintenant, uuid, connus, besoins, effets }) {
   const besoin = (ensemble, valeur, texte) => {
     ensemble.add(valeur);
     throw new BesoinExterieur(texte);
   };
   return {
     depot,
-    adherents: { lire: () => adherents.map((a) => ({ ...a })) },
+    adherents: adherentsEnBase ? { enBase: true, lire: () => depot.lire('Adherents') } : { lire: () => adherents.map((a) => ({ ...a })) },
     services: {
       maintenant,
       uuid,
       hacher: sha256Hex,
       mail: (destinataires, objet, texte, html) => {
-        const m = { to: destinataires, subject: objet, body: texte, html: html || '', name: nomExpediteur(depot) };
+        const m = { to: destinataires, subject: objet, body: texte, html: html || '', ...reglagesMail(depot) };
         const cle = JSON.stringify(m);
         if (!connus.mails.has(cle)) { besoins.mails.set(cle, m); return; } // envoyé avant la passe suivante
         const issue = connus.mails.get(cle);
@@ -94,15 +99,15 @@ async function satisfaire(env, besoins, connus, tables) {
   for (const id of besoins.fichiers) connus.fichiers.set(id, await env.TRACES.get(id));
   for (const [cle, m] of besoins.mails) {
     try {
-      await env.passerelle.mail(m);
+      await envoyerMail(env, m, fetchImpl);
       connus.mails.set(cle, { ok: true });
     } catch (e) {
-      connus.mails.set(cle, { erreur: `Envoi par la passerelle impossible : ${e && e.message ? e.message : e}` });
+      connus.mails.set(cle, { erreur: `Envoi du mail impossible : ${e && e.message ? e.message : e}` });
     }
   }
 }
 
-export async function executer(env, travail, { onglets = ONGLETS_REQUETE, adherents = [] } = {}) {
+export async function executer(env, travail, { onglets = ONGLETS_REQUETE, adherents = [], adherentsEnBase = false } = {}) {
   const instant = (env.maintenant ? env.maintenant() : new Date()).getTime();
   const maintenant = () => new Date(instant);
   const uuids = [];
@@ -115,7 +120,7 @@ export async function executer(env, travail, { onglets = ONGLETS_REQUETE, adhere
     const besoins = { tables: new Set(), http: new Set(), fichiers: new Set(), mails: new Map() };
     const effets = { kvEcritures: [], kvSuppressions: [] };
     const depot = creerDepotEnregistreur(tables, { absente: (o) => { besoins.tables.add(o); throw new BesoinExterieur(`table attendue : ${o}`); } });
-    const ctx = creerContexte({ depot, adherents, maintenant, uuid, connus, besoins, effets });
+    const ctx = creerContexte({ depot, adherents, adherentsEnBase, maintenant, uuid, connus, besoins, effets });
     let resultat;
     try {
       resultat = travail(ctx);

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { contexteTest, PORTEUR } from './aides/contexte-test.js';
 import { purger } from '../backend/noyau/automate.js';
 
-// Remorque ouverte ; gestionnaires : le porteur (administrateur) et Ben (simple adhérent, email ajouté).
+// Remorque ouverte ; gestionnaires (statut admin remorque) : le porteur (administrateur) et Ben (simple adhérent).
 // Horloge des tests : jeudi 12 novembre 2026, 20 h.
 function remorque({ active = 'oui' } = {}) {
   const t = contexteTest();
   const param = (cle, valeur) => t.depot.modifier('Parametres', (l) => l.cle === cle, { valeur }) || t.depot.ajouter('Parametres', [{ cle, valeur }]);
   param('remorque_active', active);
-  param('remorque_gestionnaires', `${PORTEUR.email}, ben@example.org`);
+  for (const nom of ['Ben', PORTEUR.nom]) t.adherents.find((a) => a.nom === nom).admin_remorque = true;
   t.adherents.find((a) => a.nom === 'Ben').email = 'ben@example.org';
   t.adherents.find((a) => a.nom === 'Marie').email = 'marie@example.org';
   const ben = t.connecter('0600000002');

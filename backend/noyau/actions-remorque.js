@@ -1,8 +1,8 @@
 // Réservation de la remorque du club (docs/superpowers/specs/2026-11-26-remorque-design.md).
 // Une période (du … au …, jours inclus) est demandée par un adhérent, puis validée ou refusée par un gestionnaire
-// (adhérent dont l'email figure dans le paramètre remorque_gestionnaires, identité vérifiée par code mail).
+// (adhérent ayant le statut « admin remorque » dans la liste des adhérents, identité vérifiée par code mail).
 import { aujourdhuiLocal } from '../../site/sorties/js/logique/dates.js';
-import { lireCleValeur, erreurMetier, PARAMETRES_DEFAUT } from './schema.js';
+import { lireCleValeur, erreurMetier, estVrai, PARAMETRES_DEFAUT } from './schema.js';
 import { exigerAdminVerifie } from './actions-admin.js';
 
 const PRISESRq = ['demandee', 'validee', 'bloquee']; // statuts qui occupent la remorque
@@ -17,12 +17,16 @@ export function remorqueActive(ctx) {
   return String(parametresRq(ctx).remorque_active).trim().toLowerCase() === 'oui';
 }
 
+const ouiRq = (v) => v === true || estVrai(v);
+
+// Emails des gestionnaires : adhérents actifs ayant le statut admin remorque.
 export function emailsGestionnaires(ctx) {
-  return String(parametresRq(ctx).remorque_gestionnaires || '').split(/[,;\s]+/).map((e) => e.trim().toLowerCase()).filter((e) => e.includes('@'));
+  return ctx.adherents.lire().filter((a) => ouiRq(a.actif) && ouiRq(a.admin_remorque) && String(a.email || '').includes('@'))
+    .map((a) => String(a.email).trim().toLowerCase());
 }
 
 export function estGestionnaire(ctx, u) {
-  return Boolean(u && u.email) && emailsGestionnaires(ctx).includes(String(u.email).trim().toLowerCase());
+  return Boolean(u && u.admin_remorque);
 }
 
 function exigerOuverteRq(ctx) {

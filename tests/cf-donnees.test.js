@@ -37,8 +37,8 @@ test('SQL des données vierges : relu à l\'identique ; rechargé par-dessus, re
   assert.equal(relu.Parametres.length, creerDonneesVierges(PORTEUR).tables.Parametres.length);
 });
 
-test("la liste des adhérents n'est pas écrite dans D1 (elle vient de la passerelle)", () => {
-  assert.doesNotMatch(sqlDonnees(creerDonneesDemo('2026-11-12', PORTEUR)), /Adherents|adherents/);
+test("essai : la liste des adhérents n'est pas écrite dans D1 (elle vient de la passerelle)", () => {
+  assert.doesNotMatch(sqlDonnees(creerDonneesDemo('2026-11-12', PORTEUR)), /INSERT INTO "Adherents"/);
 });
 
 test('repartir : sorties, récurrences, rappels, inscriptions, traces et historique vidés ; paramètres, textes et comptes gardés', async () => {

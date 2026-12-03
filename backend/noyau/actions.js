@@ -3,6 +3,7 @@ import { estVrai } from './schema.js';
 import { actionConnexion, actionDeconnexion, actionCalendrier, actionPersonnesEnregistrer, actionInscription } from './actions-adherent.js';
 import { actionAdminCodeDemander, actionAdminCodeVerifier, actionAdminLire, actionAdminEnregistrer, actionAdminGeocoder, actionRappelEnvoyerMaintenant } from './actions-admin.js';
 import { actionAdminStats } from './statistiques.js';
+import { actionAdherentsLire, actionAdherentEnregistrer, actionAdherentSupprimer } from './actions-adherents.js';
 import { actionRemorqueLire, actionRemorqueDemander, actionRemorqueAnnuler, actionRemorqueValider, actionRemorqueRefuser, actionRemorqueBloquer, actionRemorqueDebloquer, actionRemorqueStats } from './actions-remorque.js';
 import { actionSortieCreer, actionSortieModifier, actionSortieHoraire, actionSortieAnnuler, actionDiscussionLire, actionDiscussionEcrire, actionDiscussionSupprimer, actionTraceAjouter, actionTraceLire, actionTraceSupprimer } from './actions-sorties.js';
 
@@ -31,6 +32,9 @@ function tableActions() {
     admin_geocoder: actionAdminGeocoder,
     admin_stats: actionAdminStats,
     rappel_envoyer_maintenant: actionRappelEnvoyerMaintenant,
+    adherents_lire: actionAdherentsLire,
+    adherent_enregistrer: actionAdherentEnregistrer,
+    adherent_supprimer: actionAdherentSupprimer,
     remorque_lire: actionRemorqueLire,
     remorque_demander: actionRemorqueDemander,
     remorque_annuler: actionRemorqueAnnuler,
@@ -60,6 +64,7 @@ function utilisateurCourant(requete, ctx) {
     telephone: adherent.telephone, nom: adherent.nom, email: adherent.email || '',
     // identite_verifiee : code mail saisi sur cet appareil (administrateur ou gestionnaire de la remorque).
     est_admin, admin_verifie: est_admin && estVrai(jeton.admin_verifie), identite_verifiee: estVrai(jeton.admin_verifie), jeton_hash: hash,
+    admin_remorque: adherent.admin_remorque === true || estVrai(adherent.admin_remorque),
   };
 }
 
