@@ -36,9 +36,17 @@ Légende : 👤 = à faire par toi ; 🤖 = fait par Claude, toujours après ton
   1. 👤 Créer un compte Brevo avec l'adresse du club ; Expéditeurs → ajouter et valider l'adresse d'expédition.
   2. 👤 SMTP & API → Clés API → créer une clé, puis la poser toi-même (je ne la vois pas) :
      `npx wrangler secret put BREVO_API_KEY -c worker/wrangler.toml --env prod` (et `--env dev` pour essayer en dev).
-- **Google** : un script Apps Script de passerelle sur le compte du club (`passerelle/`), son adresse `…/exec` dans
-  `URL_PASSERELLE` de `[env.prod.vars]`, son secret identique à `SECRET_PASSERELLE`. Les adhérents n'y sont plus lus :
-  il ne sert qu'aux mails.
+- **Google** (choix retenu, la liste `corbasvtt@googlegroups.com` n'accepte que ses membres) : la passerelle
+  « mails seuls » (`passerelle-mails/`) installée sur le compte Gmail de l'appli, membre de la liste (publication oui,
+  réception non). Les mails partent exactement de cette adresse ; seul droit demandé : envoyer des mails.
+  1. 👤 Connecté avec le compte Gmail de l'appli : script.google.com → Nouveau projet « Corbas VTT – mails ». Coller
+     `passerelle-mails/Passerelle.js` dans `Code.gs` ; ⚙ Paramètres du projet → cocher « Afficher le fichier manifeste »
+     et remplacer `appsscript.json` par celui de `passerelle-mails/`.
+  2. 👤 ⚙ Paramètres du projet → Propriétés du script : `SECRET_PASSERELLE` = contenu de `.wrangler/secret-prod.txt`.
+  3. 👤 Choisir la fonction `autoriser` → Exécuter → accepter ; le journal affiche le nombre de mails possibles.
+  4. 👤 Déployer → Nouveau déploiement → Application Web (exécuter en tant que : moi ; accès : tout le monde) → me donner
+     l'adresse `…/exec`.
+  5. 🤖 La reporter dans `URL_PASSERELLE` de `[env.prod.vars]` ; initialiser la prod avec `MAIL_FOURNISSEUR=google`.
 
 Le choix se change ensuite à tout moment dans ⚙ Admin → Paramètres → Envoi des mails.
 
