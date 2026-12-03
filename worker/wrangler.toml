@@ -81,8 +81,8 @@ id = "A_CREER_ID_KV_PROD"
 
 [env.prod.vars]
 ADHERENTS = "base"
-# Envoi par Google : décommenter avec l'adresse du script Apps Script de la prod. Inutile avec Brevo.
-URL_PASSERELLE = ""   # ex. "https://script.google.com/macros/s/…/exec"
+# Envoi par Google : passerelle « mails seuls » (passerelle-mails/) sur le compte Gmail de l'appli.
+URL_PASSERELLE = "https://script.google.com/macros/s/AKfycbwGn_0vWjrZcgOolFooBKvszN6447glDYzwWffQn0PnirmCfTLdmdHlY1cBT0UraLkE/exec"
 
 [[env.prod.durable_objects.bindings]]
 name = "VERROU"
