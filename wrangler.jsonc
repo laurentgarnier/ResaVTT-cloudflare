@@ -11,6 +11,7 @@
   },
   "env": {
     "dev": {
+      "account_id": "7b91658eae00abae2ca28ce4f662efba",
       "name": "resavtt-dev-site"
     },
     "prod": {

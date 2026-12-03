@@ -35,16 +35,17 @@ new_sqlite_classes = ["VerrouSorties"]
 # objet préfixé « [Essai] ») ; BREVO_API_KEY si l'envoi par Brevo est choisi dans ⚙ Admin → Paramètres.
 #   npx wrangler secret put MAIL_ESSAI -c worker/wrangler.toml --env dev
 [env.dev]
+account_id = "7b91658eae00abae2ca28ce4f662efba"   # compte personnel (wrangler voit aussi CorbasVTT)
 name = "resavtt-dev"
 
 [[env.dev.d1_databases]]
 binding = "DB"
 database_name = "resavtt-dev"
-database_id = "A_CREER_ID_D1_DEV"
+database_id = "a07ca609-32d6-45f6-9460-dab4dc3dd14a"
 
 [[env.dev.kv_namespaces]]
 binding = "TRACES"
-id = "A_CREER_ID_KV_DEV"
+id = "9e22373e750f45fea36144df297329bd"
 
 [env.dev.vars]
 ADHERENTS = "base"
