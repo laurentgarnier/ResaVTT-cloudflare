@@ -28,28 +28,60 @@ tag = "v1"
 new_sqlite_classes = ["VerrouSorties"]
 
 # ---------------------------------------------------------------------------------------------------------------
-# Production (compte Cloudflare du club « corbasvtt ») : npm run cf:deployer:prod. Mêmes fichiers, autres ressources.
-# Les valeurs « A_REMPLIR » sont posées à la mise en service (docs/MISE-EN-PROD.md). Secret à poser une fois :
-#   npx wrangler secret put SECRET_PASSERELLE -c worker/wrangler.toml --env prod   (secret différent de celui du test)
-[env.prod]
-name = "sorties-api"
-account_id = "A_REMPLIR_ID_COMPTE_CORBASVTT"
+# Développement (compte personnel) : appli autonome, adhérents dans la base (ADHERENTS = "base"), faux adhérents.
+#   npm run cf:deployer:dev   → https://resavtt-dev.lologar69.workers.dev/
+# Pas de tâche planifiée libre sur ce compte : tic à la main (npm run cf:dev:tic).
+# Secrets à poser une fois (--env dev) : SECRET_PASSERELLE ; MAIL_ESSAI (tous les mails partent à cette adresse,
+# objet préfixé « [Essai] ») ; BREVO_API_KEY si l'envoi par Brevo est choisi dans ⚙ Admin → Paramètres.
+#   npx wrangler secret put MAIL_ESSAI -c worker/wrangler.toml --env dev
+[env.dev]
+name = "resavtt-dev"
 
-# Le compte du club a ses tâches planifiées libres : le tic tourne ici, sans déclencheur Apps Script.
+[[env.dev.d1_databases]]
+binding = "DB"
+database_name = "resavtt-dev"
+database_id = "A_CREER_ID_D1_DEV"
+
+[[env.dev.kv_namespaces]]
+binding = "TRACES"
+id = "A_CREER_ID_KV_DEV"
+
+[env.dev.vars]
+ADHERENTS = "base"
+# Envoi par Google (Apps Script) : même passerelle que l'essai. Inutile si l'envoi passe par Brevo.
+URL_PASSERELLE = "https://script.google.com/macros/s/AKfycbx88BkLoEPrXvycOvjrOly2JUArs76cw4kJ1m_lFMCZNjyD-73YxytrClNcy88mN9Fi8A/exec"
+
+[[env.dev.durable_objects.bindings]]
+name = "VERROU"
+class_name = "VerrouSorties"
+
+# ---------------------------------------------------------------------------------------------------------------
+# Production (compte Cloudflare du club « corbasvtt ») : npm run cf:deployer:prod → https://mobileapp-api.corbasvtt.workers.dev/
+# Appli autonome : adhérents dans la base, gérés dans ⚙ Admin → Adhérents. Mise en service : docs/MISE-EN-PROD.md.
+# Secrets à poser une fois (--env prod) : SECRET_PASSERELLE (différent de ceux de l'essai et du dev) ;
+# BREVO_API_KEY si l'envoi par Brevo est choisi.
+#   npx wrangler secret put SECRET_PASSERELLE -c worker/wrangler.toml --env prod
+[env.prod]
+name = "mobileapp-api"
+account_id = "3fe3ff23d143629c952ea2ea43dc9647"
+
+# Le compte du club a ses tâches planifiées libres : le tic tourne ici, toutes les heures.
 [env.prod.triggers]
 crons = ["5 * * * *"]
 
 [[env.prod.d1_databases]]
 binding = "DB"
-database_name = "sorties-prod"
-database_id = "A_REMPLIR_ID_D1_PROD"
+database_name = "mobileapp"
+database_id = "A_CREER_ID_D1_PROD"
 
 [[env.prod.kv_namespaces]]
 binding = "TRACES"
-id = "A_REMPLIR_ID_KV_PROD"
+id = "A_CREER_ID_KV_PROD"
 
 [env.prod.vars]
-URL_PASSERELLE = "A_REMPLIR_URL_PASSERELLE_PROD"
+ADHERENTS = "base"
+# Envoi par Google : décommenter avec l'adresse du script Apps Script de la prod. Inutile avec Brevo.
+URL_PASSERELLE = ""   # ex. "https://script.google.com/macros/s/…/exec"
 
 [[env.prod.durable_objects.bindings]]
 name = "VERROU"

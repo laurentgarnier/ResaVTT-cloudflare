@@ -1,6 +1,7 @@
 // Page d'administration : code par email, récurrences, fermetures, rappels, paramètres, messages et envois.
 import { renderStatsRemorque } from './remorque.js';
 import { echapper } from '../logique/html.js';
+import { renderAdherents } from './adherents.js';
 import { renderBlocDeparts, brancherBlocDeparts, lireBlocDeparts } from './departs-formulaire.js';
 import { departsDe } from '../logique/departs.js';
 import { libelleDeparts } from '../logique/departs.js';
@@ -8,7 +9,7 @@ import { aujourdhuiLocal } from '../logique/dates.js';
 import { MODELES_DEFAUT, REPERES, SENS_REPERES } from '../logique/modeles.js';
 
 const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-const ONGLETS_ADMIN = [['parametres', 'Paramètres'], ['recurrences', 'Récurrences'], ['rappels', 'Rappels'], ['messages', 'Messages'], ['fermetures', 'Fermetures'], ['remorque', 'Remorque'], ['stats', 'Statistiques']];
+const ONGLETS_ADMIN = [['parametres', 'Paramètres'], ['recurrences', 'Récurrences'], ['rappels', 'Rappels'], ['messages', 'Messages'], ['fermetures', 'Fermetures'], ['remorque', 'Remorque'], ['stats', 'Statistiques'], ['adherents', 'Adhérents']];
 // Textes de l'onglet Messages : libellé et liste de repères (REPERES) de chacun.
 const LIBELLES_MODELES = {
   partage_whatsapp: ["Nouvelle sortie : message WhatsApp de l'adhérent", 'partage_whatsapp'],
@@ -144,7 +145,7 @@ function ongletRemorque(d) {
   return `<form class="bloc" id="form-remorque-reglages">
     <h3>Réservation de la remorque</h3>
     <label class="case"><input type="checkbox" name="remorque_active" value="oui"${p.remorque_active === 'oui' ? ' checked' : ''}> Proposer la réservation de la remorque (bouton Remorque pour tous les adhérents)</label>
-    <label>Gestionnaires de la remorque : emails (fichier des adhérents), séparés par des virgules ; ils reçoivent les demandes et les valident</label><input name="remorque_gestionnaires" value="${echapper(p.remorque_gestionnaires)}">
+    <p class="meta">Les gestionnaires de la remorque sont les adhérents qui ont le statut « Admin remorque » dans l'onglet Adhérents : ils reçoivent les demandes par mail et les valident.</p>
     <p class="meta">Décocher ferme la page pour tout le monde ; réservations, demandes et blocages sont gardés et réapparaissent à la réouverture.</p>
     <button class="btn p" type="submit" style="width:100%;margin-top:12px">Enregistrer</button>
   </form>`;
@@ -223,6 +224,10 @@ function ongletParametres(d) {
     ${c('point_rdv_defaut', 'Point de rendez-vous par défaut', 'maxlength="120"')}
     ${c('adresse_liste', 'Adresse de la liste de diffusion (Google Groupe)', 'type="email"')}
     ${c('email_alertes', 'Email prévenu en cas d\'échec d\'envoi', 'type="email"')}
+    <h3>Envoi des mails</h3>
+    <label for="mail-fournisseur">Les mails (codes d'accès, rappels, remorque) partent par</label>
+    <select name="mail_fournisseur" id="mail-fournisseur"><option value="google"${p.mail_fournisseur === 'brevo' ? '' : ' selected'}>Google (script Apps Script)</option><option value="brevo"${p.mail_fournisseur === 'brevo' ? ' selected' : ''}>Brevo</option></select>
+    ${c('mail_expediteur', "Adresse d'expédition (Brevo : adresse validée dans ton compte Brevo)", 'type="email"')}
     ${c('url_appli', 'Adresse de l\'appli (lien des messages)', 'type="url"')}
     ${c('conservation_mois', 'Durée de conservation des sorties (mois) ; leurs chiffres restent dans les statistiques', 'type="number" min="1" max="36"')}
     <button class="btn p" type="submit" style="width:100%;margin-top:12px">Enregistrer les paramètres</button>
@@ -282,10 +287,11 @@ function ongletStats(s) {
     </div>`;
 }
 
-export function renderAdmin(d, onglet, { regleEditee, rappelEdite } = {}) {
+export function renderAdmin(d, onglet, options = {}) {
+  const { regleEditee, rappelEdite } = options;
   if (onglet === 'recurrences' && regleEditee) return `<section class="admin">${ecranRegle(d, regleEditee)}</section>`;
   if (onglet === 'rappels' && rappelEdite) return `<section class="admin">${ecranRappel(d, rappelEdite)}</section>`;
-  const contenu = { recurrences: () => ongletRecurrences(d), fermetures: () => ongletFermetures(d), remorque: () => ongletRemorque(d), rappels: () => ongletRappels(d), parametres: () => ongletParametres(d), messages: () => ongletMessages(d), stats: () => ongletStats(d) + renderStatsRemorque(d.remorque) }[onglet] || (() => ongletParametres(d));
+  const contenu = { recurrences: () => ongletRecurrences(d), fermetures: () => ongletFermetures(d), remorque: () => ongletRemorque(d), rappels: () => ongletRappels(d), parametres: () => ongletParametres(d), messages: () => ongletMessages(d), stats: () => ongletStats(d) + renderStatsRemorque(d.remorque), adherents: () => renderAdherents(d, options) }[onglet] || (() => ongletParametres(d));
   return `<section class="admin">
     <a class="retour" href="#/">‹ Calendrier</a>
     <h1 style="font-size:20px;margin:0">⚙ Administration</h1>
@@ -445,7 +451,7 @@ export function brancherAdmin(racine, actions, d, reafficher) {
     }
     if (f.id === 'form-remorque-reglages') {
       // Case décochée : absente du formulaire, d'où « non » explicite.
-      enregistrer({ parametres: { remorque_active: f.remorque_active.checked ? 'oui' : 'non', remorque_gestionnaires: f.remorque_gestionnaires.value } }, 'Réglages de la remorque enregistrés.');
+      enregistrer({ parametres: { remorque_active: f.remorque_active.checked ? 'oui' : 'non' } }, 'Réglages de la remorque enregistrés.');
     }
     if (f.id === 'form-modeles') {
       enregistrer({ modeles: Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v)])) }, 'Textes enregistrés.');

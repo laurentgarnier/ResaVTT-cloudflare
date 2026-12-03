@@ -13,3 +13,6 @@ passerelle/.clasp.json
 !.dev.vars.example
 .env*
 !.env.example
+
+# Listes d'adhérents exportées (numéros, adresses) : jamais dans le dépôt
+*.csv

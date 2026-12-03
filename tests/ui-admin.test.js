@@ -53,21 +53,30 @@ test('onglet Rappels : qui reçoit le message WhatsApp à poster et le numéro W
   assert.match(html, /Enregistrer/);
 });
 
-test('onglet Remorque : case d\'ouverture et gestionnaires, dans leur propre formulaire', () => {
+test('onglet Remorque : case d\'ouverture ; les gestionnaires sont les adhérents au statut admin remorque (plus de liste d\'emails)', () => {
   const d = donneesAdmin();
   d.parametres.remorque_active = 'oui';
-  d.parametres.remorque_gestionnaires = 'a@example.org';
   const html = renderAdmin(d, 'remorque');
   assert.match(html, /class="on"[^>]*>Remorque/);
   assert.match(html, /<form class="bloc" id="form-remorque-reglages">/);
   assert.match(html, /<input type="checkbox" name="remorque_active" value="oui" checked>/);
-  assert.match(html, /name="remorque_gestionnaires" value="a@example\.org"/);
+  assert.doesNotMatch(html, /remorque_gestionnaires/);
+  assert.match(html, /statut « Admin remorque »[\s\S]*onglet Adhérents/);
 });
 
-test("onglets de l'administration dans l'ordre : Paramètres, Récurrences, Rappels, Messages, Fermetures, Remorque, Statistiques", () => {
+test('onglet Paramètres : envoi des mails par Google ou Brevo, avec l\'adresse d\'expédition', () => {
+  const d = donneesAdmin();
+  d.parametres.mail_fournisseur = 'brevo';
+  d.parametres.mail_expediteur = 'club@example.org';
+  const html = renderAdmin(d, 'parametres');
+  assert.match(html, /<select name="mail_fournisseur"[^>]*><option value="google">[^<]*<\/option><option value="brevo" selected>/);
+  assert.match(html, /name="mail_expediteur" value="club@example\.org"/);
+});
+
+test("onglets de l'administration dans l'ordre : Paramètres, Récurrences, Rappels, Messages, Fermetures, Remorque, Statistiques, Adhérents", () => {
   const menu = renderAdmin(donneesAdmin(), 'parametres').match(/<nav class="menu-admin">(.*?)<\/nav>/s)[1];
   const titres = [...menu.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]);
-  assert.deepEqual(titres, ['Paramètres', 'Récurrences', 'Rappels', 'Messages', 'Fermetures', 'Remorque', 'Statistiques']);
+  assert.deepEqual(titres, ['Paramètres', 'Récurrences', 'Rappels', 'Messages', 'Fermetures', 'Remorque', 'Statistiques', 'Adhérents']);
 });
 
 test('onglet messages : chaque texte a son propre cadre, titré et relié à sa zone de saisie', () => {

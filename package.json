@@ -16,6 +16,13 @@
     "cf:repartir": "node outils/cf-donnees.js repartir",
     "cf:deployer:prod": "npx --yes wrangler@4 deploy -c worker/wrangler.toml --env prod",
     "cf:site:prod": "npx --yes wrangler@4 deploy -c wrangler.jsonc --env prod",
-    "cf:prod:initialiser": "node outils/cf-prod.js initialiser"
+    "cf:prod:initialiser": "node outils/cf-prod.js initialiser",
+    "cf:deployer:dev": "npx --yes wrangler@4 deploy -c worker/wrangler.toml --env dev",
+    "cf:site:dev": "npx --yes wrangler@4 deploy -c wrangler.jsonc --env dev",
+    "cf:dev:demo": "node outils/cf-donnees.js demo --env dev",
+    "cf:dev:vierge": "node outils/cf-donnees.js vierge --env dev",
+    "cf:dev:repartir": "node outils/cf-donnees.js repartir --env dev",
+    "cf:dev:tic": "node outils/cf-tic.js",
+    "cf:adherents:importer": "node outils/cf-adherents.js"
   }
 }

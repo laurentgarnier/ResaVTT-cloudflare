@@ -1,6 +1,7 @@
 // Site statique (dossier site/), servi comme un Worker de fichiers. L'API est un autre Worker (worker/wrangler.toml).
-//   test : npm run cf:site       → resavtt-essai-site.lologar69.workers.dev (compte personnel)
-//   prod : npm run cf:site:prod  → sorties.corbasvtt.workers.dev (compte du club ; account_id posé à la mise en service)
+//   essai : npm run cf:site       → resavtt-essai-site.lologar69.workers.dev (compte personnel, démo des bêta-testeurs)
+//   dev   : npm run cf:site:dev   → resavtt-dev-site.lologar69.workers.dev (compte personnel, appli autonome)
+//   prod  : npm run cf:site:prod  → mobileapp.corbasvtt.workers.dev (compte du club)
 // Le site reconnaît son environnement à son adresse (site/sorties/config.js).
 {
   "name": "resavtt-essai-site",
@@ -9,9 +10,12 @@
     "directory": "site"
   },
   "env": {
+    "dev": {
+      "name": "resavtt-dev-site"
+    },
     "prod": {
-      "name": "sorties",
-      "account_id": "A_REMPLIR_ID_COMPTE_CORBASVTT"
+      "name": "mobileapp",
+      "account_id": "3fe3ff23d143629c952ea2ea43dc9647"
     }
   }
 }
