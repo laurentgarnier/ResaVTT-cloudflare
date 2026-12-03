@@ -3,6 +3,7 @@
 # Pas de [triggers] : le compte n'a plus de Cron Trigger libre ; le tic est appelé par la passerelle Apps Script.
 # Secret à poser une fois : npx wrangler secret put SECRET_PASSERELLE -c worker/wrangler.toml
 name = "resavtt-essai"
+account_id = "7b91658eae00abae2ca28ce4f662efba"   # compte personnel (wrangler voit aussi CorbasVTT)
 main = "index.js"
 compatibility_date = "2026-11-01"
 
@@ -73,11 +74,11 @@ crons = ["5 * * * *"]
 [[env.prod.d1_databases]]
 binding = "DB"
 database_name = "mobileapp"
-database_id = "A_CREER_ID_D1_PROD"
+database_id = "fd65230b-cd9d-4f64-b172-e2b47ba4a63a"
 
 [[env.prod.kv_namespaces]]
 binding = "TRACES"
-id = "A_CREER_ID_KV_PROD"
+id = "d41ba9e192be4c05bec12aac097031ed"
 
 [env.prod.vars]
 ADHERENTS = "base"
