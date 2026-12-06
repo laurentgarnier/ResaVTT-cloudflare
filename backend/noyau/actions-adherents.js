@@ -4,6 +4,7 @@ import { normaliserTelephone } from '../../site/sorties/js/logique/telephone.js'
 import { aujourdhuiLocal } from '../../site/sorties/js/logique/dates.js';
 import { estVrai, erreurMetier } from './schema.js';
 import { exigerAdminVerifie } from './actions-admin.js';
+import { reporterResponsable } from './responsables.js';
 
 const EMAIL_VALIDE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const oui = (v) => v === true || estVrai(v);
@@ -34,6 +35,7 @@ function reporterTelephone(ctx, ancien, nouveau) {
   pour('Traces', 'ajoute_par_tel');
   pour('Sorties', 'createur_tel');
   pour('Remorque', 'demandeur_tel');
+  reporterResponsable(ctx, ancien, nouveau);
 }
 
 export function actionAdherentEnregistrer(ctx, u, req) {

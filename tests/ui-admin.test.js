@@ -45,10 +45,11 @@ test('onglet paramètres : URL de l\'appli et commune ; plus de WhatsApp ni de r
   assert.doesNotMatch(html, /name="remorque_active"|name="remorque_gestionnaires"/);
 });
 
-test('onglet Rappels : qui reçoit le message WhatsApp à poster et le numéro WhatsApp, avec leur bouton d\'enregistrement', () => {
+test('onglet Rappels : numéro WhatsApp seul (plus de destinataires globaux : ce sont les responsables), avec son bouton d\'enregistrement', () => {
   const html = renderAdmin(donneesAdmin(), 'rappels');
   assert.match(html, /<form class="bloc" id="form-whatsapp">/);
-  assert.match(html, /name="destinataires_whatsapp"/);
+  assert.doesNotMatch(html, /name="destinataires_whatsapp"/);
+  assert.match(html, /WhatsApp : Porteur/);
   assert.match(html, /name="whatsapp_numero" value="\+33611111111"/);
   assert.match(html, /Enregistrer/);
 });
@@ -280,4 +281,36 @@ test("écran d'une récurrence à plusieurs sorties : une ligne par sortie, ✕ 
   const html = renderAdmin(d, 'recurrences', { regleEditee: r.id });
   assert.equal((html.match(/class="ligne-titre"/g) || []).length, 2);
   assert.match(html, /value="Groupe sportif" maxlength="80" aria-label="Sortie 2"><button type="button" class="retirer-depart" data-action="retirer-titre"/);
+});
+
+test('responsables : cases à cocher avec recherche dans la récurrence et le rappel groupé ; seuls les adhérents actifs avec adresse', () => {
+  const d = donneesAdmin((t) => { t.adherents.find((a) => a.telephone === '+33600000002').email = 'ben@example.org'; });
+  const regle = renderAdmin(d, 'recurrences', { regleEditee: 'sm' });
+  assert.match(regle, /<input type="search"[^>]*class="recherche-responsables"/);
+  assert.match(regle, /<input type="checkbox" name="responsables" value="\+33611111111" checked>/);
+  assert.match(regle, /<input type="checkbox" name="responsables" value="\+33600000002">/);
+  assert.equal((regle.match(/name="responsables"/g) || []).length, 2);
+  assert.match(regle, /Couverte par le rappel groupé « Week-end »/);
+  const nouvelle = renderAdmin(d, 'recurrences', { regleEditee: 'nouvelle' });
+  assert.equal((nouvelle.match(/name="responsables"/g) || []).length, 2);
+  const groupe = renderAdmin(d, 'rappels', { rappelEdite: 'g-weekend' });
+  assert.match(groupe, /<input type="checkbox" name="responsables" value="\+33611111111" checked>/);
+});
+
+test('listes : « WhatsApp : … » ou « WhatsApp : personne » ; récurrence couverte → responsables du groupe', () => {
+  const d = donneesAdmin((t) => {
+    t.depot.modifier('Rappels', () => true, { responsables: '' });
+    t.depot.modifier('Regles', (r) => r.id === 'sm', { responsables: '' });
+  });
+  assert.match(renderAdmin(d, 'rappels'), /WhatsApp : personne/);
+  const liste = renderAdmin(d, 'recurrences');
+  assert.match(liste, /WhatsApp : personne \(rappel Week-end\)/);
+  d.rappels[0].actif = false;
+  assert.match(renderAdmin(d, 'recurrences'), /WhatsApp : Porteur/);
+});
+
+test('responsable choisi qui n\'a plus d\'adresse : gardé coché, signalé', () => {
+  const d = donneesAdmin((t) => { t.depot.modifier('Regles', (r) => r.id === 'sm', { responsables: '+33611111111,+33600000005' }); });
+  const regle = renderAdmin(d, 'recurrences', { regleEditee: 'sm' });
+  assert.match(regle, /value="\+33600000005" checked>[^<]*<small class="mut">\(sans adresse mail : ne reçoit rien\)<\/small>/);
 });

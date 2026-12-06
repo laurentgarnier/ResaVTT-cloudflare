@@ -7,6 +7,7 @@ import { courrierListe, courrierWhatsApp } from './courriers.js';
 import { migrerRappels, rappelsDuTic } from './rappels.js';
 import { archiverSorties } from './statistiques.js';
 import { anonymiserRemorque } from './actions-remorque.js';
+import { responsablesWhatsApp, adressesDe } from './responsables.js';
 
 const SEUIL_ALERTE_ENVOI = 3;
 
@@ -58,8 +59,9 @@ function alerterEchec(ctx, cle, erreur) {
   }
 }
 
-// canaux : étapes à envoyer (par défaut les deux). Un rappel peut ne partir que par mail ou que par WhatsApp.
-export function etapesMessage(ctx, objet, texteMail, texteWhatsApp, canaux = { mail: true, whatsapp: true }) {
+// canaux.mail : mail à la liste ; canaux.whatsapp : adresses des responsables qui posteront le message WhatsApp.
+// Sans adresse, pas d'étape WhatsApp (ni erreur, ni reprise).
+export function etapesMessage(ctx, objet, texteMail, texteWhatsApp, { mail = true, whatsapp = [] } = {}) {
   const { parametres } = reglagesEnvoi(ctx);
   return [
     {
@@ -73,12 +75,11 @@ export function etapesMessage(ctx, objet, texteMail, texteWhatsApp, canaux = { m
     {
       nom: 'whatsapp',
       faire: () => {
-        if (!parametres.destinataires_whatsapp) throw new Error('destinataires_whatsapp non renseigné');
         const c = courrierWhatsApp(texteWhatsApp, parametres.whatsapp_numero);
-        ctx.services.mail(parametres.destinataires_whatsapp, c.objet, c.texte, c.html);
+        ctx.services.mail(whatsapp.join(','), c.objet, c.texte, c.html);
       },
     },
-  ].filter((e) => canaux[e.nom]);
+  ].filter((e) => (e.nom === 'mail' ? !!mail : whatsapp.length > 0));
 }
 
 function notifierAnnulations(ctx, aujourdhui) {
@@ -91,9 +92,13 @@ function notifierAnnulations(ctx, aujourdhui) {
   const cle = 'annulation:' + ctx.services.hacher(ids.join(',')).slice(0, 12);
   const { parametres, modeles } = reglagesEnvoi(ctx);
   const valeurs = { lien: parametres.url_appli, liste_annulations: listeAnnulations(aNotifier) };
+  // WhatsApp : aux responsables des récurrences annulées (une sortie libre n'en a pas).
+  const regles = ctx.depot.lire('Regles');
+  const groupes = ctx.depot.lire('Rappels');
+  const adresses = adressesDe(ctx, aNotifier.filter((s) => s.regle_id).flatMap((s) => responsablesWhatsApp(s.regle_id, regles, groupes)));
   const etat = envoyerEtapes(ctx, cle, etapesMessage(ctx, remplirModele(modeles.annulation_mail_objet, valeurs),
-    remplirModele(modeles.annulation_mail_corps, valeurs), remplirModele(modeles.annulation_whatsapp, valeurs)));
-  if (etat.etape_mail === 'ok' && etat.etape_whatsapp === 'ok') {
+    remplirModele(modeles.annulation_mail_corps, valeurs), remplirModele(modeles.annulation_whatsapp, valeurs), { mail: true, whatsapp: adresses }));
+  if (etat.etape_mail === 'ok' && (!adresses.length || etat.etape_whatsapp === 'ok')) {
     ctx.depot.modifier('Sorties', (s) => ids.includes(s.id), { annulation_notifiee: true });
   }
 }

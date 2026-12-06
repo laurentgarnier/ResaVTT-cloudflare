@@ -17,12 +17,12 @@ test('données vierges : des faux adhérents et le porteur administrateur, rien 
   }
 });
 
-test('données vierges : paramètres et textes par défaut, mails et WhatsApp vers le porteur, pas de migration des anciens rappels', () => {
+test('données vierges : paramètres et textes par défaut, mails vers le porteur (WhatsApp : responsables de chaque récurrence), pas de migration des anciens rappels', () => {
   const { tables } = creerDonneesVierges(PORTEUR);
   const p = Object.fromEntries(tables.Parametres.map((l) => [l.cle, l.valeur]));
   assert.equal(p.nom_appli, PARAMETRES_DEFAUT.nom_appli);
   assert.equal(p.adresse_liste, PORTEUR.email);
-  assert.equal(p.destinataires_whatsapp, PORTEUR.email);
+  assert.equal(p.destinataires_whatsapp, undefined);
   assert.equal(p.email_alertes, PORTEUR.email);
   assert.equal(p.rappels_migres, 'oui');
   assert.deepEqual(Object.fromEntries(tables.Modeles.map((l) => [l.cle, l.valeur])), MODELES_DEFAUT);

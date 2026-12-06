@@ -74,7 +74,7 @@ function adherentsDemo(porteur) {
 
 // Mails, rappels et WhatsApp vont au porteur de la démo ; rappels_migres : pas de rappel du jeudi à convertir.
 function parametresDemo(porteur) {
-  return { ...PARAMETRES_DEFAUT, rappels_migres: 'oui', adresse_liste: porteur.email, destinataires_whatsapp: porteur.email, email_alertes: porteur.email, whatsapp_numero: porteur.telephone };
+  return { ...PARAMETRES_DEFAUT, rappels_migres: 'oui', adresse_liste: porteur.email, email_alertes: porteur.email, whatsapp_numero: porteur.telephone };
 }
 
 const versLignes = (o) => Object.entries(o).map(([cle, valeur]) => ({ cle, valeur }));
@@ -109,10 +109,10 @@ export function creerDonneesDemo(aujourdhui, porteur) {
     { id: 'sm', nom: 'Samedi matin', jour: '5', heure: '09:00', point_rdv: RDV, frequence_semaines: '1', date_depart: lundi, active: true },
     { id: 'sa', nom: 'Samedi après-midi', jour: '5', heure: '14:00', point_rdv: RDV, frequence_semaines: '1', date_depart: lundi, active: true },
     { id: 'dm', nom: 'Dimanche matin', jour: '6', heure: '09:00', point_rdv: RDV, frequence_semaines: '1', date_depart: lundi, active: true },
-  ].map((r) => ({ ...r, ...reglagesRappelDefaut(r.jour) }));
+  ].map((r) => ({ ...r, ...reglagesRappelDefaut(r.jour), responsables: porteur.telephone }));
   // Le rappel du jeudi 18:00 pour tout le week-end, comme avant les rappels par récurrence.
   const rappels = [{ id: 'g-weekend', nom: RAPPEL_WEEKEND.nom, regle_ids: 'sm,sa,dm', jour: '3', heure: '18:00', mail: true, whatsapp: true, actif: true,
-    objet: RAPPEL_WEEKEND.objet, texte: RAPPEL_WEEKEND.texte }];
+    objet: RAPPEL_WEEKEND.objet, texte: RAPPEL_WEEKEND.texte, responsables: porteur.telephone }];
   // Un seul créneau par règle.
   const regleSorties = [
     { regle_id: 'sm', ordre: '1', titre: 'Samedi matin', lieu: 'Forêt domaniale', km: '42', dplus: '750', description: 'Regroupements aux carrefours, chacun à son rythme.', trace_id: 't-boucle-foret' },

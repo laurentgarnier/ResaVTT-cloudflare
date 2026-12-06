@@ -58,6 +58,8 @@ test("le créateur modifie sa sortie libre", () => {
 
 test("annulation par admin vérifié → a_notifier vrai ; par créateur d'une libre → faux", () => {
   const t = contexteTest();
+  // Le porteur n'est pas responsable ici : seul son statut d'admin vérifié lui permet d'annuler.
+  for (const onglet of ['Regles', 'Rappels']) t.depot.modifier(onglet, () => true, { responsables: '' });
   const admin = t.connecter('0611111111');
   assert.equal(t.appel('sortie_annuler', { jeton: admin, sortie_id: 'R:sm:2026-11-21:1', motif: 'Météo' }).erreur, 'interdit');
   verifierAdmin(t, admin);

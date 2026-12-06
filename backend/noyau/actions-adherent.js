@@ -3,6 +3,7 @@ import { normaliserTelephone } from '../../site/sorties/js/logique/telephone.js'
 import { fenetre, aujourdhuiLocal, estPasse } from '../../site/sorties/js/logique/dates.js';
 import { genererSorties } from '../../site/sorties/js/logique/recurrences.js';
 import { peutModifier, peutChangerHoraire, inscriptionsOuvertes } from '../../site/sorties/js/logique/droits.js';
+import { estResponsable } from './responsables.js';
 import { estVrai, lireCleValeur, erreurMetier, PARAMETRES_DEFAUT } from './schema.js';
 import { MODELES_DEFAUT } from '../../site/sorties/js/logique/modeles.js';
 import { departsDe, departInscription } from '../../site/sorties/js/logique/departs.js';
@@ -72,7 +73,7 @@ export function nomsParTelephone(ctx) {
 }
 
 export function vueSortie(s, contexteVue) {
-  const { u, maintenant, inscriptionsParSortie, nomParTelephone, nbMessages, tracesParSortie, tracesParId } = contexteVue;
+  const { u, maintenant, inscriptionsParSortie, nomParTelephone, nbMessages, tracesParSortie, tracesParId, regles, groupes } = contexteVue;
   const inscrits = inscritsVus(inscriptionsParSortie[s.id] || [], u, nomParTelephone);
   const masquees = String(s.traces_masquees || '').split(',').filter(Boolean);
   const traces = [];
@@ -86,6 +87,9 @@ export function vueSortie(s, contexteVue) {
     // ajoute_par_nom : qui a proposé la trace (vide pour celle de la récurrence) ; a_moi : il peut la retirer.
     traces: traces.map((t) => ({ id: t.id, nom_fichier: t.nom_fichier, km: t.km, dplus: t.dplus, ajoute_par_nom: t.ajoute_par_nom || '', a_moi: !!t.ajoute_par_tel && t.ajoute_par_tel === u.telephone })),
     peut_modifier: peutModifier(sortie, u), peut_changer_horaire: peutChangerHoraire(sortie, u),
+    // Annuler : qui peut modifier, et les responsables de la récurrence (ou du rappel groupé actif qui la couvre).
+    peut_annuler: peutModifier(sortie, u)
+      || (sortie.type === 'recurrente' && !!regles && estResponsable(sortie.regle_id, u.telephone, regles, groupes)),
     // Sa propre sortie libre (sans transmettre de numéro) : seul son créateur annonce lui-même l'annulation sur WhatsApp.
     mienne: sortie.type === 'libre' && !!sortie.createur_tel && sortie.createur_tel === u.telephone,
     inscriptions_ouvertes: inscriptionsOuvertes(sortie, maintenant),
@@ -108,6 +112,7 @@ export function contexteVue(ctx, u) {
     inscriptionsParSortie: grouper(ctx.depot.lire('Inscriptions'), 'sortie_id'),
     tracesParSortie: grouper(traces.filter((t) => t.sortie_id), 'sortie_id'),
     tracesParId: Object.fromEntries(traces.map((t) => [t.id, t])),
+    regles: ctx.depot.lire('Regles'), groupes: ctx.depot.lire('Rappels'),
   };
 }
 

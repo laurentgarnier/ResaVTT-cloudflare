@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import { codeCourt } from '../site/sorties/js/logique/liens.js';
 import assert from 'node:assert/strict';
-import { contexteTest } from './aides/contexte-test.js';
+import { contexteTest, PORTEUR } from './aides/contexte-test.js';
 import { fabriquerHoraire } from './aides/meteo.js';
 import { composerMessage, meteoServeur, envoyerRappelProgramme } from '../backend/noyau/rappels.js';
 
@@ -21,7 +21,7 @@ const SORTIES = [
   { id: 'R:sa:2026-11-14:1', regle_id: 'sa', titre: 'Samedi après-midi', date: '2026-11-14', heure: '14:00', point_rdv: 'PDL', statut: 'ouverte' },
 ];
 
-const groupe = (autres = {}) => ({ type: 'G', id: 'g', nom: 'Week-end', regle_ids: ['sm', 'sa'], mail: true, whatsapp: true,
+const groupe = (autres = {}) => ({ type: 'G', id: 'g', nom: 'Week-end', regle_ids: ['sm', 'sa'], mail: true, whatsapp: true, responsables: [PORTEUR.telephone],
   objet: 'Sorties VTT : {{nom}}', texte: 'Les inscriptions sont ouvertes !\n{{liste_sorties}}\n🌐 {{lien}}', ...autres });
 
 test('composerMessage : liste des sorties avec la météo et le lien de chaque sortie ; une ligne vide avant chaque sortie et après son lien', () => {

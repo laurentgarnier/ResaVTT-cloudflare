@@ -59,6 +59,30 @@ function canaux(mail, whatsapp) {
   return [mail && 'mail', whatsapp && 'WhatsApp'].filter(Boolean).join(' et ') || 'aucun canal';
 }
 
+// ——— Responsables : reçoivent le message WhatsApp à poster et peuvent annuler les sorties ———
+
+const nomResponsable = (d, tel) => ((d.responsables_possibles || []).find((a) => a.telephone === tel) || {}).nom || tel;
+
+// « WhatsApp : Ben, Laurent » ou « WhatsApp : personne ».
+function libelleResponsables(d, tels) {
+  return `WhatsApp : ${(tels || []).length ? tels.map((t) => echapper(nomResponsable(d, t))).join(', ') : 'personne'}`;
+}
+
+// Cases à cocher avec recherche : adhérents actifs avec une adresse ; un responsable choisi qui n'en a plus reste coché.
+function blocResponsables(d, choisis = [], aide = '') {
+  const possibles = d.responsables_possibles || [];
+  const orphelins = choisis.filter((t) => !possibles.some((a) => a.telephone === t)).map((t) => ({ telephone: t, nom: t, sansAdresse: true }));
+  const cases = [...orphelins, ...possibles].map((a) => `<label class="case" data-nom="${echapper(String(a.nom).toLowerCase())}"><input type="checkbox" name="responsables" value="${echapper(a.telephone)}"${choisis.includes(a.telephone) ? ' checked' : ''}> ${echapper(a.nom)}${a.sansAdresse ? ' <small class="mut">(sans adresse mail : ne reçoit rien)</small>' : ''}</label>`).join('');
+  return `<fieldset class="responsables">
+    <legend>Responsables</legend>
+    <p class="meta">Ils reçoivent par mail le message WhatsApp à poster (rappels, annulations) et peuvent annuler les sorties. Sans responsable, pas de message WhatsApp. ${aide}</p>
+    <input type="search" class="recherche-responsables" placeholder="Rechercher un adhérent" aria-label="Rechercher un responsable" autocomplete="off">
+    <div class="cases liste-responsables">${cases || '<p class="mut">Aucun adhérent actif avec une adresse mail.</p>'}</div>
+  </fieldset>`;
+}
+
+const responsablesCoches = (f) => [...f.querySelectorAll('input[name="responsables"]:checked')].map((c) => c.value);
+
 // Groupe qui couvre une récurrence (actif ou non), s'il y en a un.
 function groupeDe(d, regleId) {
   return (d.rappels || []).find((g) => g.regle_ids.includes(regleId));
@@ -98,9 +122,22 @@ function formulaireRegle(regle, sorties, d = {}) {
       <div><label>À partir du</label><input name="date_depart" type="date" value="${echapper(r.date_depart)}" required></div>
     </div>
     ${blocTitresSorties(sorties.map((s) => s.titre))}
+    ${blocResponsables(d, r.responsables || [], aideResponsablesRegle(d, regle))}
     ${sectionRappel(d, regle)}
     <div class="actions"><button class="btn p" type="submit">Enregistrer</button><a class="btn o" href="#/admin/recurrences">Annuler</a></div>
   </form>`;
+}
+
+function aideResponsablesRegle(d, regle) {
+  const g = regle && groupeDe(d, regle.id);
+  if (!g || !g.actif) return '';
+  return `Couverte par le rappel groupé « ${echapper(g.nom)} » : le message WhatsApp va aux responsables de ce rappel, qui peuvent aussi annuler.`;
+}
+
+// Responsables affichés dans la liste : ceux du rappel groupé actif qui couvre la récurrence, sinon les siens.
+function responsablesListe(d, r) {
+  const g = groupeDe(d, r.id);
+  return g && g.actif ? `${libelleResponsables(d, g.responsables)} (rappel ${echapper(g.nom)})` : libelleResponsables(d, r.responsables);
 }
 
 const lienRegle = (id) => `#/admin/recurrences/${encodeURIComponent(id)}`;
@@ -121,6 +158,7 @@ function ongletRecurrences(d) {
     + d.regles.map((r) => `<div class="bloc">
       <h3><span>${echapper(r.nom)}</span><label class="interrupteur"><input type="checkbox" data-active="${echapper(r.id)}"${r.active ? ' checked' : ''}> active</label></h3>
       <div class="meta">${frequence(r.frequence_semaines)} · ${JOURS[Number(r.jour)]} · ${echapper(libelleDeparts(r))}</div>
+      <div class="meta">${responsablesListe(d, r)}</div>
       <ul>${sortiesDe(r.id).map((s) => `<li>${echapper(s.titre)}</li>`).join('')}</ul>
       <div class="actions"><a class="btn o" href="${echapper(lienRegle(r.id))}">✎ Modifier</a><button class="btn d" data-supprimer-regle="${echapper(r.id)}">Supprimer</button></div>
     </div>`).join('')
@@ -129,12 +167,12 @@ function ongletRecurrences(d) {
 
 const lienRappel = (id) => `#/admin/rappels/${encodeURIComponent(id)}`;
 
-// Message WhatsApp des rappels : envoyé par mail à ces adresses, prêt à poster dans le groupe du club.
+// Message WhatsApp des rappels : envoyé par mail aux responsables, prêt à poster dans le groupe du club.
 function blocWhatsAppRappels(d) {
   const p = d.parametres;
   return `<form class="bloc" id="form-whatsapp">
     <h3>Message WhatsApp des rappels</h3>
-    <label>Qui reçoit le message WhatsApp à poster (emails, séparés par des virgules)</label><input name="destinataires_whatsapp" value="${echapper(p.destinataires_whatsapp)}">
+    <p class="meta">Le message à poster est envoyé par mail aux responsables de chaque récurrence ou rappel groupé.</p>
     <label>Numéro WhatsApp à ouvrir directement (facultatif, sinon choix du groupe)</label><input name="whatsapp_numero" value="${echapper(p.whatsapp_numero)}">
     <button class="btn p" type="submit" style="width:100%;margin-top:12px">Enregistrer</button>
   </form>`;
@@ -158,6 +196,7 @@ function ongletRappels(d) {
       <h3><span>${echapper(g.nom)}</span>${g.actif ? '' : '<span class="badge b-an">Désactivé</span>'}</h3>
       <div class="meta">${JOURS[Number(g.jour)]} · ${echapper(g.heure)} · ${canaux(g.mail, g.whatsapp)}</div>
       <div class="meta">${nomsRegles(g.regle_ids)}</div>
+      <div class="meta">${libelleResponsables(d, g.responsables)}</div>
       <div class="actions"><a class="btn o" href="${echapper(lienRappel(g.id))}">✎ Modifier</a><button class="btn o" type="button" data-envoyer="G:${echapper(g.id)}">📨 Envoyer maintenant</button></div>
     </div>`).join('') : '<p class="mut">Aucun rappel groupé : chaque récurrence envoie son propre rappel.</p>'}
     <p class="meta">Un rappel groupé annonce en un seul message les prochaines sorties de plusieurs récurrences, et remplace leurs rappels individuels. ${REPERES_RAPPEL}</p>
@@ -168,7 +207,7 @@ function ecranRappel(d, rappelEdite) {
   const retour = '<a class="retour" href="#/admin/rappels">‹ Rappels</a>';
   const nouveau = rappelEdite === 'nouveau';
   const g = nouveau
-    ? { id: '', nom: '', regle_ids: [], jour: '3', heure: '18:00', mail: true, whatsapp: true, actif: true, objet: MODELES_DEFAUT.rappel_groupe_objet, texte: MODELES_DEFAUT.rappel_groupe_texte }
+    ? { id: '', nom: '', regle_ids: [], responsables: [], jour: '3', heure: '18:00', mail: true, whatsapp: true, actif: true, objet: MODELES_DEFAUT.rappel_groupe_objet, texte: MODELES_DEFAUT.rappel_groupe_texte }
     : (d.rappels || []).find((x) => x.id === rappelEdite);
   if (!g) return `${retour}<p class="mut">Ce rappel n'existe plus.</p>`;
   const cases = d.regles.map((r) => {
@@ -185,6 +224,7 @@ function ecranRappel(d, rappelEdite) {
       <div><label>Heure</label><input name="heure" type="time" value="${echapper(g.heure)}" required></div>
     </div>
     <div class="cases">${case_('mail', g.mail, 'Mail à la liste')}${case_('whatsapp', g.whatsapp, 'WhatsApp')}</div>
+    ${blocResponsables(d, g.responsables || [], 'Tant que ce rappel est actif, ils remplacent ceux des récurrences annoncées.')}
     <label>Objet du mail</label><input name="objet" value="${echapper(g.objet)}" maxlength="150">
     <label>Texte</label><textarea name="texte">${echapper(g.texte)}</textarea>
     <p class="meta">${REPERES_RAPPEL}</p>
@@ -414,12 +454,19 @@ export function brancherAdmin(racine, actions, d, reafficher) {
       } catch (e) { actions.toast(e.message); }
     }
   });
+  // Recherche dans les responsables : masque les adhérents dont le nom ne contient pas le texte saisi.
+  racine.addEventListener('input', (ev) => {
+    if (!ev.target.matches('.recherche-responsables')) return;
+    const texte = ev.target.value.trim().toLowerCase();
+    for (const l of ev.target.closest('fieldset').querySelectorAll('.liste-responsables .case')) l.hidden = !!texte && !l.dataset.nom.includes(texte);
+  });
   racine.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const f = ev.target;
     if (f.id === 'form-regle') {
       const id = f.dataset.id;
-      const regle = { nom: f.nom.value, jour: f.jour.value, ...lireBlocDeparts(f), frequence_semaines: f.frequence_semaines.value, date_depart: f.date_depart.value, active: true };
+      const regle = { nom: f.nom.value, jour: f.jour.value, ...lireBlocDeparts(f), frequence_semaines: f.frequence_semaines.value, date_depart: f.date_depart.value, active: true,
+        responsables: responsablesCoches(f) };
       if (f.rappel_jour) {
         Object.assign(regle, { rappel_actif: f.rappel_actif.checked, rappel_jour: f.rappel_jour.value, rappel_heure: f.rappel_heure.value,
           rappel_mail: f.rappel_mail.checked, rappel_whatsapp: f.rappel_whatsapp.checked, rappel_objet: f.rappel_objet.value, rappel_texte: f.rappel_texte.value });
@@ -435,7 +482,8 @@ export function brancherAdmin(racine, actions, d, reafficher) {
     if (f.id === 'form-rappel') {
       const id = f.dataset.id;
       const rappel = { id, nom: f.nom.value, actif: f.actif.checked, regle_ids: [...f.querySelectorAll('input[name="regle_ids"]:checked')].map((c) => c.value),
-        jour: f.jour.value, heure: f.heure.value, mail: f.mail.checked, whatsapp: f.whatsapp.checked, objet: f.objet.value, texte: f.texte.value };
+        jour: f.jour.value, heure: f.heure.value, mail: f.mail.checked, whatsapp: f.whatsapp.checked, objet: f.objet.value, texte: f.texte.value,
+        responsables: responsablesCoches(f) };
       const rappels = id ? d.rappels.map((g) => (g.id === id ? rappel : g)) : (d.rappels || []).concat([rappel]);
       enregistrer({ rappels }, id ? 'Rappel modifié.' : 'Rappel créé.', '#/admin/rappels');
     }
@@ -447,7 +495,7 @@ export function brancherAdmin(racine, actions, d, reafficher) {
       enregistrer({ parametres: Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v)])) }, 'Paramètres enregistrés.');
     }
     if (f.id === 'form-whatsapp') {
-      enregistrer({ parametres: { destinataires_whatsapp: f.destinataires_whatsapp.value, whatsapp_numero: f.whatsapp_numero.value } }, 'Réglages WhatsApp enregistrés.');
+      enregistrer({ parametres: { whatsapp_numero: f.whatsapp_numero.value } }, 'Réglages WhatsApp enregistrés.');
     }
     if (f.id === 'form-remorque-reglages') {
       // Case décochée : absente du formulaire, d'où « non » explicite.

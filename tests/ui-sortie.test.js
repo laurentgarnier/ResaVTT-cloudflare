@@ -205,3 +205,15 @@ test('inscrit : le bandeau « Vous êtes inscrit » et le bouton à côté, sur 
   const inscrite = { ...sortie, inscrits: [...sortie.inscrits, { personne_id: personnes[0].id, nom_affiche: personnes[0].nom_affiche, a_moi: true }] };
   assert.match(renderInscription(inscrite, personnes), /^<div class="inscrit-ligne"><div class="inscrit-ok">[\s\S]*<\/div><form id="form-inscription"[\s\S]*Me désinscrire<\/button><\/form><\/div>$/);
 });
+
+test('responsable (peut annuler sans pouvoir modifier) : « Annuler la sortie » seul ; ni l\'un ni l\'autre sans droit', () => {
+  const { sortie, messages, personnes } = donnees('R:sm:2026-11-21:1');
+  const resp = renderSortie({ ...sortie, peut_modifier: false, peut_annuler: true }, messages, personnes);
+  assert.match(resp, /data-action="annuler"/);
+  assert.doesNotMatch(resp, /✎ Modifier/);
+  const aucun = renderSortie({ ...sortie, peut_modifier: false, peut_annuler: false }, messages, personnes);
+  assert.doesNotMatch(aucun, /data-action="annuler"/);
+  const admin = renderSortie({ ...sortie, peut_modifier: true, peut_annuler: true }, messages, personnes);
+  assert.match(admin, /✎ Modifier/);
+  assert.match(admin, /data-action="annuler"/);
+});

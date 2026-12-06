@@ -210,7 +210,7 @@ export function renderSortie(sortie, messages, personnes, { tousMessages = false
     <div id="zone-inscription">${renderInscription(sortie, personnes)}</div>
     <div class="discussion" id="discussion">${renderDiscussion(messages, tousMessages)}</div>
     ${renderTraces(sortie)}
-    ${sortie.peut_modifier && !annulee ? `<div class="actions"><a class="btn o" href="#/modifier/${encodeURIComponent(sortie.id)}">✎ Modifier</a><button class="btn d" data-action="annuler">Annuler la sortie</button></div>` : ''}
+    ${(sortie.peut_modifier || sortie.peut_annuler) && !annulee ? `<div class="actions">${sortie.peut_modifier ? `<a class="btn o" href="#/modifier/${encodeURIComponent(sortie.id)}">✎ Modifier</a>` : ''}<button class="btn d" data-action="annuler">Annuler la sortie</button></div>` : ''}
   </article>`;
 }
 

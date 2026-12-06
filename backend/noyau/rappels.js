@@ -7,6 +7,7 @@ import { MODELES_DEFAUT, remplirModele } from '../../site/sorties/js/logique/mod
 import { synthetiser, ligneMeteoTexte } from '../../site/sorties/js/logique/meteo.js';
 import { estVrai, lireCleValeur } from './schema.js';
 import { envoyerEtapes, etapesMessage } from './automate.js';
+import { telephonesDe, responsablesWhatsApp, adressesDe } from './responsables.js';
 
 const HORIZON_JOURS = 7;
 
@@ -154,8 +155,18 @@ export function envoyerRappelProgramme(ctx, rappel, cle, hourly) {
   if (!sorties.length) return { etat: null, nb_sorties: 0 };
   const parametres = lireCleValeur(ctx.depot.lire('Parametres'));
   const m = composerMessage(rappel, sorties, hourly, parametres.url_appli);
-  const etapes = etapesMessage(ctx, m.objet, m.texte, m.texte, { mail: !!rappel.mail, whatsapp: !!rappel.whatsapp });
+  const etapes = etapesMessage(ctx, m.objet, m.texte, m.texte, { mail: !!rappel.mail, whatsapp: adressesWhatsApp(ctx, rappel) });
   return { etat: envoyerEtapes(ctx, cle, etapes), nb_sorties: sorties.length };
+}
+
+// Adresses des responsables qui posteront le WhatsApp ; aucune si le canal n'est pas coché.
+function adressesWhatsApp(ctx, rappel) {
+  return rappel.whatsapp ? adressesDe(ctx, rappel.responsables || []) : [];
+}
+
+// Canal WhatsApp effectif : coché et au moins un responsable joignable. Sinon le rappel ne part que par mail.
+function avecWhatsAppEffectif(ctx, rappel) {
+  return { ...rappel, whatsapp: adressesWhatsApp(ctx, rappel).length > 0 };
 }
 
 // ——— Rappels déduits du classeur ———
@@ -163,7 +174,7 @@ export function envoyerRappelProgramme(ctx, rappel, cle, hourly) {
 export function rappelDepuisGroupe(g, regleIds) {
   return {
     type: 'G', id: g.id, nom: g.nom, regle_ids: regleIds, jour: Number(g.jour), heure: heureCourte(g.heure),
-    mail: estVrai(g.mail), whatsapp: estVrai(g.whatsapp), objet: g.objet, texte: g.texte,
+    mail: estVrai(g.mail), whatsapp: estVrai(g.whatsapp), objet: g.objet, texte: g.texte, responsables: telephonesDe(g.responsables),
   };
 }
 
@@ -171,6 +182,7 @@ export function rappelDepuisRegle(r) {
   return {
     type: 'R', id: r.id, nom: r.nom, regle_ids: [r.id], jour: Number(r.rappel_jour), heure: heureCourte(r.rappel_heure),
     mail: estVrai(r.rappel_mail), whatsapp: estVrai(r.rappel_whatsapp), objet: r.rappel_objet, texte: r.rappel_texte,
+    responsables: telephonesDe(r.responsables),
   };
 }
 
@@ -194,6 +206,7 @@ export function rappelsDuTic(ctx, maintenant) {
   const sorties = ctx.depot.lire('Sorties');
   const aEnvoyer = rappelsProgrammes(ctx.depot.lire('Regles'), ctx.depot.lire('Rappels'))
     .filter((r) => estDu(r, maintenant))
+    .map((r) => avecWhatsAppEffectif(ctx, r))
     .map((r) => ({ rappel: r, cle: `rappel:${r.type}:${r.id}:${aujourdhui}` }))
     .filter(({ rappel, cle }) => resteAEnvoyer(rappel, envois.get(cle)))
     .filter(({ rappel }) => sortiesAAnnoncer(sorties, rappel.regle_ids, maintenant).length > 0);
@@ -211,9 +224,11 @@ export function envoyerRappelManuel(ctx, type, id, horodatage) {
     if (g) rappel = rappelDepuisGroupe(g, idsDuGroupe(g).filter((rid) => regles.some((r) => r.id === rid)));
   } else if (type === 'R') {
     const r = regles.find((x) => x.id === id);
-    if (r) rappel = rappelDepuisRegle(r);
+    // Couverte par un groupe actif : le WhatsApp va aux responsables du groupe, comme pour le rappel programmé.
+    if (r) rappel = { ...rappelDepuisRegle(r), responsables: responsablesWhatsApp(r.id, regles, ctx.depot.lire('Rappels')) };
   }
   if (!rappel) return null;
+  rappel = avecWhatsAppEffectif(ctx, rappel);
   const hourly = meteoServeur(ctx, lireCleValeur(ctx.depot.lire('Parametres')));
   const { etat, nb_sorties: nb } = envoyerRappelProgramme(ctx, rappel, `rappel-manuel:${type}:${id}:${horodatage}`, hourly);
   // Complet : au moins un canal demandé, et chacun a réussi.

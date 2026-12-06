@@ -1,6 +1,7 @@
 // Actions sur les sorties, les discussions et les traces GPX.
 import { estPasse } from '../../site/sorties/js/logique/dates.js';
 import { peutModifier, peutChangerHoraire } from '../../site/sorties/js/logique/droits.js';
+import { estResponsable } from './responsables.js';
 import { estVrai, erreurMetier } from './schema.js';
 import { horodatage, personnesDuCompte, trouverSortie, inscritsVus, nomsParTelephone } from './actions-adherent.js';
 import { departsDe, lireDeparts } from '../../site/sorties/js/logique/departs.js';
@@ -108,12 +109,14 @@ export function actionSortieHoraire(ctx, u, req) {
 
 export function actionSortieAnnuler(ctx, u, req) {
   const s = trouverSortie(ctx, req.sortie_id);
-  if (!peutModifier(sortiePourDroits(s), u)) throw interdit();
+  // Les responsables d'une récurrence (ou du rappel groupé actif qui la couvre) peuvent l'annuler, sans code mail.
+  const responsable = s.type === 'recurrente' && estResponsable(s.regle_id, u.telephone, ctx.depot.lire('Regles'), ctx.depot.lire('Rappels'));
+  if (!responsable && !peutModifier(sortiePourDroits(s), u)) throw interdit();
   if (s.statut === 'annulee') return null;
   const motif = nettoyer(req.motif, 200);
   const saPropreSortieLibre = s.type === 'libre' && s.createur_tel === u.telephone;
   ctx.depot.modifier('Sorties', (x) => x.id === s.id, {
-    statut: 'annulee', motif_annulation: motif, a_notifier: u.admin_verifie && !saPropreSortieLibre, annulation_notifiee: false,
+    statut: 'annulee', motif_annulation: motif, a_notifier: (u.admin_verifie || responsable) && !saPropreSortieLibre, annulation_notifiee: false,
     modifie_par: u.nom, modifie_le: horodatage(ctx),
   });
   messageSysteme(ctx, s.id, motif ? `Sortie annulée : ${motif}.` : 'Sortie annulée.');

@@ -7,6 +7,7 @@ import { horodatage, completerRecurrences } from './actions-adherent.js';
 import { lireDeparts } from '../../site/sorties/js/logique/departs.js';
 import { messageSysteme } from './actions-sorties.js';
 import { estGestionnaire } from './actions-remorque.js';
+import { telephonesDe, responsablesPossibles, responsablesValides } from './responsables.js';
 import { migrerRappels, reglagesRappelDefaut, regleIdsDuGroupe, envoyerRappelManuel, heureCourte } from './rappels.js';
 
 const DUREE_CODE_MS = 15 * 60 * 1000;
@@ -59,9 +60,10 @@ export function actionAdminLire(ctx, u) {
   const booleens = (o, cles) => ({ ...o, ...Object.fromEntries(cles.map((c) => [c, estVrai(o[c])])) });
   return {
     regles: ctx.depot.lire('Regles').map((r) => ({ ...booleens(r, ['active', 'rappel_actif', 'rappel_mail', 'rappel_whatsapp']),
-      rappel_jour: String(r.rappel_jour), rappel_heure: heureCourte(r.rappel_heure) })),
+      rappel_jour: String(r.rappel_jour), rappel_heure: heureCourte(r.rappel_heure), responsables: telephonesDe(r.responsables) })),
     rappels: ctx.depot.lire('Rappels').map((g) => ({ ...booleens(g, ['actif', 'mail', 'whatsapp']), jour: String(g.jour), heure: heureCourte(g.heure),
-      regle_ids: regleIdsDuGroupe(g) })),
+      regle_ids: regleIdsDuGroupe(g), responsables: telephonesDe(g.responsables) })),
+    responsables_possibles: responsablesPossibles(ctx),
     regle_sorties: ctx.depot.lire('RegleSorties'),
     fermetures: ctx.depot.lire('Fermetures'),
     parametres: { ...PARAMETRES_DEFAUT, ...lireCleValeur(ctx.depot.lire('Parametres')) },
@@ -116,7 +118,7 @@ function enregistrerRappels(ctx, rappels) {
       prises.set(id, nom);
     }
     return { id: texte(g.id, 60) || ctx.services.uuid(), nom, regle_ids: ids.join(','), jour: v.jour, heure: v.heure,
-      mail: v.mail, whatsapp: v.whatsapp, actif: v.actif, objet: v.objet, texte: v.texte };
+      mail: v.mail, whatsapp: v.whatsapp, actif: v.actif, objet: v.objet, texte: v.texte, responsables: responsablesValides(ctx, g.responsables) };
   });
   ctx.depot.supprimer('Rappels', () => true);
   ctx.depot.ajouter('Rappels', lignes);
@@ -138,6 +140,7 @@ function enregistrerRegles(ctx, regles, regleSorties) {
       ...reglagesRappel(r, jour),
       // Autres points de départ : une ligne « HH:MM lieu » par départ ; les lignes illisibles sont ignorées.
       autres_departs: lireDeparts(r.autres_departs).map((d) => `${d.heure} ${texte(d.point_rdv, 120)}`).join('\n'),
+      responsables: responsablesValides(ctx, r.responsables),
     };
   });
   const lignesRS = (regleSorties || []).map((rs) => ({
