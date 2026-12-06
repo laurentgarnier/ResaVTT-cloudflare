@@ -9,15 +9,15 @@ test('CSV « ; » avec en-têtes du fichier Google : numéros normalisés, statu
   const { adherents, erreurs } = lireCsvAdherents(csv);
   assert.deepEqual(erreurs, []);
   assert.deepEqual(adherents, [
-    { telephone: '+33612345678', nom: 'Ben', email: 'ben@example.org', actif: true, admin: false, admin_remorque: true },
-    { telephone: '+33611111111', nom: 'Laurent', email: '', actif: true, admin: true, admin_remorque: false },
+    { telephone: '+33612345678', nom: 'Ben', prenom: '', nom_famille: '', email: 'ben@example.org', actif: true, admin: false, admin_remorque: true },
+    { telephone: '+33611111111', nom: 'Laurent', prenom: '', nom_famille: '', email: '', actif: true, admin: true, admin_remorque: false },
   ]);
 });
 
 test('CSV « , » entre guillemets ; colonne actif lue ; lignes vides ignorées', () => {
   const csv = 'telephone,pseudo,mail,actif,admin\n"0600000001","Dupont, Jo",,non,TRUE\n\n';
   const { adherents } = lireCsvAdherents(csv);
-  assert.deepEqual(adherents, [{ telephone: '+33600000001', nom: 'Dupont, Jo', email: '', actif: false, admin: true, admin_remorque: false }]);
+  assert.deepEqual(adherents, [{ telephone: '+33600000001', nom: 'Dupont, Jo', prenom: '', nom_famille: '', email: '', actif: false, admin: true, admin_remorque: false }]);
 });
 
 test('erreurs : numéro invalide, nom manquant, doublon, aucun administrateur', () => {
@@ -42,4 +42,13 @@ test('SQL d\'import : remplace la liste des adhérents, ne touche à rien d\'aut
   assert.deepEqual(relu.Adherents.map((a) => a.nom), ['Ann', 'Bob']);
   assert.equal(relu.Adherents[0].admin, true);
   assert.doesNotMatch(sqlImportAdherents(adherents), /DELETE FROM "(?!Adherents)/);
+});
+
+test('CSV : colonnes Prénom et Nom de famille reconnues (« Nom » reste le pseudo) ; vides si absentes', () => {
+  const { adherents } = lireCsvAdherents('Téléphone;Nom;Prénom;Nom de famille;Admin\n0600000001;Jo;Joseph;Dupont;oui\n');
+  assert.equal(adherents[0].nom, 'Jo');
+  assert.equal(adherents[0].prenom, 'Joseph');
+  assert.equal(adherents[0].nom_famille, 'Dupont');
+  const sans = lireCsvAdherents('telephone;nom;admin\n0600000001;Ann;oui\n').adherents[0];
+  assert.deepEqual([sans.prenom, sans.nom_famille], ['', '']);
 });

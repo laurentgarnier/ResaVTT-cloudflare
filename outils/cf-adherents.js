@@ -1,7 +1,7 @@
 // Import de la liste des adhérents dans la table Adherents (appli autonome, dev ou prod), à partir d'un CSV
 // exporté du fichier Google. Le CSV reste hors du dépôt : il contient des numéros et des adresses, jamais commité.
 //   node outils/cf-adherents.js chemin/vers/adherents.csv --env dev|prod      (npm run cf:adherents:importer -- …)
-// Colonnes reconnues (ordre libre, séparateur « ; » ou « , ») : téléphone, nom (ou pseudo), email (ou mail), actif,
+// Colonnes reconnues (ordre libre, séparateur « ; » ou « , ») : téléphone, nom (ou pseudo), prénom, nom de famille, email (ou mail), actif,
 // admin, admin remorque. Statuts : oui/vrai/true/1/x. Sans colonne actif, tout le monde est actif.
 // Remplace toute la liste après affichage d'un résumé et confirmation (taper « oui »). Il faut au moins un administrateur.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -15,6 +15,8 @@ const sansAccents = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCas
 const ENTETES = {
   telephone: ['telephone', 'tel', 'numero', 'portable'],
   nom: ['nom', 'pseudo', 'nomaffiche'],
+  prenom: ['prenom'],
+  nom_famille: ['nomdefamille', 'nomfamille', 'nomreel'],
   email: ['email', 'mail', 'adressemail', 'courriel'],
   actif: ['actif'],
   admin: ['admin', 'adminappli', 'administrateur'],
@@ -61,6 +63,8 @@ export function lireCsvAdherents(texte) {
     adherents.push({
       telephone,
       nom: nomAdherent,
+      prenom: val('prenom').slice(0, 60),
+      nom_famille: val('nom_famille').slice(0, 60),
       email: val('email').toLowerCase(),
       actif: index.actif >= 0 ? vrai(val('actif')) : true,
       admin: vrai(val('admin')),
@@ -76,7 +80,7 @@ const litteral = (valeur) => `'${JSON.stringify(valeur).replace(/'/g, "''")}'`;
 export function sqlImportAdherents(adherents) {
   const cols = colonnes('Adherents');
   const lignes = [...instructionsCreation(), `DELETE FROM ${nom('Adherents')}`];
-  for (const a of adherents) lignes.push(`INSERT INTO ${nom('Adherents')} (${cols.map(nom).join(', ')}) VALUES (${cols.map((c) => litteral(a[c])).join(', ')})`);
+  for (const a of adherents) lignes.push(`INSERT INTO ${nom('Adherents')} (${cols.map(nom).join(', ')}) VALUES (${cols.map((c) => litteral(a[c] ?? '')).join(', ')})`);
   return `${lignes.join(';\n')};\n`;
 }
 

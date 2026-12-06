@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderAdherents, telephoneAffiche } from '../site/sorties/js/ui/adherents.js';
 import { renderAdmin } from '../site/sorties/js/ui/admin.js';
+import { readFileSync } from 'node:fs';
 
 const LISTE = [
   { telephone: '+33600000002', nom: 'Ben', email: 'ben@example.org', actif: true, admin: false, admin_remorque: true },
@@ -49,4 +50,24 @@ test('administration : l\'onglet Adhérents est le dernier ; il affiche la liste
   assert.equal(titres.at(-1), 'Adhérents');
   assert.match(html, /class="on"[^>]*>Adhérents/);
   assert.match(html, /ligne-adherent/);
+});
+
+test('nom réel : sous le pseudo dans la liste, cherchable ; champs Prénom et Nom dans le formulaire, avec la mention « admins seulement »', () => {
+  const liste = [{ ...LISTE[0], prenom: 'Benoît', nom_famille: 'Xylophage' }, LISTE[1]];
+  const html = renderAdherents({ adherents: liste });
+  assert.match(html, /<b>Ben<\/b><span class="nom-reel">Benoît Xylophage<\/span>/);
+  assert.doesNotMatch(html, /data-telephone="\+33611111111"[^>]*>\s*<td[^>]*><b>Laurent<\/b><span/, 'pas de ligne vide sans nom réel');
+  assert.match(html, /data-recherche="[^"]*benoît xylophage/);
+  assert.match(html, /placeholder="Rechercher : pseudo, nom, téléphone, email"/);
+  const modif = renderAdherents({ adherents: liste }, { edition: '+33600000002' });
+  assert.match(modif, /name="prenom" value="Benoît"/);
+  assert.match(modif, /name="nom_famille" value="Xylophage"/);
+  assert.match(modif, /Prénom et nom : vus seulement par les administrateurs/);
+});
+
+test('boutons ✎ et ✕ : colonne fixée à droite du tableau, visible sans faire défiler horizontalement', () => {
+  const html = renderAdherents({ adherents: LISTE });
+  assert.match(html, /<th class="actions-ligne"><span class="masque">Actions<\/span><\/th><\/tr><\/thead>/);
+  const css = readFileSync('site/sorties/style.css', 'utf8');
+  assert.match(css, /\.tableau-adherents \.actions-ligne \{[^}]*position: sticky;[^}]*right: 0;[^}]*background: var\(--card\)/);
 });

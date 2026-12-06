@@ -20,7 +20,7 @@ export const ONGLETS = {
   Journal: ['horodatage', 'type', 'detail'],
   Rappels: ['id', 'nom', 'regle_ids', 'jour', 'heure', 'mail', 'whatsapp', 'actif', 'objet', 'texte'],
   Bilan: ['sortie_id', 'date', 'heure', 'statut', 'participants'],
-  Adherents: ['telephone', 'nom', 'email', 'actif', 'admin', 'admin_remorque'], // Cloudflare autonome : la liste des adhérents
+  Adherents: ['telephone', 'nom', 'prenom', 'nom_famille', 'email', 'actif', 'admin', 'admin_remorque'], // Cloudflare autonome : la liste des adhérents
   Remorque: ['id', 'debut', 'fin', 'statut', 'motif', 'commentaire', 'demandeur_tel', 'demandeur_nom', 'traite_par', 'traite_le', 'cree_le'],
 };
 

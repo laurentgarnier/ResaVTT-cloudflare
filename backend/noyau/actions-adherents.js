@@ -13,7 +13,13 @@ function exigerGestionAdherents(ctx, u) {
   if (!ctx.adherents.enBase) throw erreurMetier('adherents_externes', 'La liste des adhérents est tenue dans le fichier Google des adhérents.');
 }
 
-const vueAdherent = (a) => ({ telephone: a.telephone, nom: a.nom, email: a.email || '', actif: oui(a.actif), admin: oui(a.admin), admin_remorque: oui(a.admin_remorque) });
+// prenom et nom_famille : nom réel de l'adhérent, connu des seuls administrateurs (jamais envoyé côté adhérent).
+const vueAdherent = (a) => ({
+  telephone: a.telephone, nom: a.nom, prenom: a.prenom || '', nom_famille: a.nom_famille || '', email: a.email || '',
+  actif: oui(a.actif), admin: oui(a.admin), admin_remorque: oui(a.admin_remorque),
+});
+// Champ facultatif : absent de la requête, la valeur enregistrée est gardée.
+const texteLibre = (valeur, avant) => (valeur === undefined ? String(avant || '') : String(valeur || '').trim().slice(0, 60));
 
 export function actionAdherentsLire(ctx, u) {
   exigerGestionAdherents(ctx, u);
@@ -44,7 +50,10 @@ export function actionAdherentEnregistrer(ctx, u, req) {
   if (original && !avant) throw erreurMetier('introuvable', 'Adhérent introuvable.');
   if (liste.some((a) => a.telephone === telephone && a.telephone !== original)) throw erreurMetier('telephone_existant', 'Ce numéro est déjà celui d\'un autre adhérent.');
   const fiche = {
-    telephone, nom, email,
+    telephone, nom,
+    prenom: texteLibre(req.prenom, avant && avant.prenom),
+    nom_famille: texteLibre(req.nom_famille, avant && avant.nom_famille),
+    email,
     actif: req.actif === undefined ? true : oui(req.actif),
     admin: oui(req.admin),
     admin_remorque: oui(req.admin_remorque),

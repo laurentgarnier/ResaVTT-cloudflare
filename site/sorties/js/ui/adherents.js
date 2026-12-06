@@ -7,6 +7,7 @@ export function telephoneAffiche(tel) {
 }
 
 const marque = (oui) => (oui ? '<span class="statut-oui" aria-label="oui">✓</span>' : '<span class="statut-non" aria-label="non">—</span>');
+const nomReel = (a) => [a.prenom, a.nom_famille].map((x) => String(x || '').trim()).filter(Boolean).join(' ');
 const coche = (nom, libelle, oui) => `<label class="case"><input type="checkbox" name="${nom}"${oui ? ' checked' : ''}> ${libelle}</label>`;
 
 function formulaire(a) {
@@ -14,6 +15,11 @@ function formulaire(a) {
   return `<form class="bloc" id="form-adherent" data-original="${echapper(a.telephone || '')}">
     <h3>${nouveau ? '+ Nouvel adhérent' : `✎ Modifier ${echapper(a.nom)}`}</h3>
     <label for="adh-nom">Pseudo (nom affiché dans l'appli)</label><input id="adh-nom" name="nom" value="${echapper(a.nom || '')}" maxlength="60" required>
+    <div class="ligne2">
+      <div><label for="adh-prenom">Prénom</label><input id="adh-prenom" name="prenom" value="${echapper(a.prenom || '')}" maxlength="60" autocomplete="off"></div>
+      <div><label for="adh-nom-famille">Nom</label><input id="adh-nom-famille" name="nom_famille" value="${echapper(a.nom_famille || '')}" maxlength="60" autocomplete="off"></div>
+    </div>
+    <p class="meta">Prénom et nom : vus seulement par les administrateurs, pour savoir qui se cache derrière le pseudo. L'adhérent ne les voit pas et ne peut pas les modifier.</p>
     <div class="ligne2">
       <div><label for="adh-tel">Téléphone</label><input id="adh-tel" name="telephone" type="tel" value="${echapper(a.telephone ? telephoneAffiche(a.telephone) : '')}" placeholder="06 12 34 56 78" required></div>
       <div><label for="adh-mail">Email</label><input id="adh-mail" name="email" type="email" value="${echapper(a.email || '')}" placeholder="prenom@exemple.fr"></div>
@@ -33,19 +39,19 @@ export function renderAdherents(d, { edition = null } = {}) {
   const liste = d.adherents || [];
   const actifs = liste.filter((a) => a.actif).length;
   const enCours = edition === null ? null : (liste.find((a) => a.telephone === edition) || {});
-  const lignes = liste.map((a) => `<tr class="ligne-adherent${a.actif ? '' : ' inactif'}" data-telephone="${echapper(a.telephone)}" data-recherche="${echapper(`${a.nom} ${a.telephone} ${telephoneAffiche(a.telephone)} ${a.email}`.toLowerCase())}">
-      <td><b>${echapper(a.nom)}</b></td><td class="tel">${echapper(telephoneAffiche(a.telephone))}</td><td>${echapper(a.email || '')}</td>
+  const lignes = liste.map((a) => `<tr class="ligne-adherent${a.actif ? '' : ' inactif'}" data-telephone="${echapper(a.telephone)}" data-recherche="${echapper(`${a.nom} ${nomReel(a)} ${a.telephone} ${telephoneAffiche(a.telephone)} ${a.email}`.toLowerCase())}">
+      <td><b>${echapper(a.nom)}</b>${nomReel(a) ? `<span class="nom-reel">${echapper(nomReel(a))}</span>` : ''}</td><td class="tel">${echapper(telephoneAffiche(a.telephone))}</td><td>${echapper(a.email || '')}</td>
       <td>${marque(a.actif)}</td><td>${marque(a.admin)}</td><td>${marque(a.admin_remorque)}</td>
       <td class="actions-ligne"><button type="button" data-modifier="${echapper(a.telephone)}" title="Modifier" aria-label="Modifier ${echapper(a.nom)}">✎</button><button type="button" class="retirer" data-supprimer="${echapper(a.telephone)}" data-nom="${echapper(a.nom)}" title="Supprimer" aria-label="Supprimer ${echapper(a.nom)}">✕</button></td>
     </tr>`).join('');
   return `${enCours ? formulaire(enCours) : ''}
     <div class="outils-adherents">
-      <input id="recherche-adherents" type="search" placeholder="Rechercher : pseudo, téléphone, email" aria-label="Rechercher un adhérent">
+      <input id="recherche-adherents" type="search" placeholder="Rechercher : pseudo, nom, téléphone, email" aria-label="Rechercher un adhérent">
       <button type="button" class="btn p" data-action="nouvel-adherent">+ Nouvel adhérent</button>
     </div>
     <p class="meta">${liste.length} adhérent${liste.length > 1 ? 's' : ''}, dont ${actifs} actif${actifs > 1 ? 's' : ''}.</p>
     <div class="tableau-adherents"><table>
-      <thead><tr><th>Pseudo</th><th>Téléphone</th><th>Email</th><th>Actif</th><th>Admin appli</th><th>Admin remorque</th><th></th></tr></thead>
+      <thead><tr><th>Pseudo</th><th>Téléphone</th><th>Email</th><th>Actif</th><th>Admin appli</th><th>Admin remorque</th><th class="actions-ligne"><span class="masque">Actions</span></th></tr></thead>
       <tbody>${lignes}</tbody>
     </table></div>`;
 }
@@ -79,7 +85,7 @@ export function brancherAdherents(racine, actions, reafficher) {
     try {
       await actions.appeler('adherent_enregistrer', {
         original: f.dataset.original || undefined,
-        nom: f.nom.value, telephone: f.telephone.value, email: f.email.value,
+        nom: f.nom.value, prenom: f.prenom.value, nom_famille: f.nom_famille.value, telephone: f.telephone.value, email: f.email.value,
         actif: ouiCase(f, 'actif'), admin: ouiCase(f, 'admin'), admin_remorque: ouiCase(f, 'admin_remorque'),
       });
       actions.toast('Adhérent enregistré.');
