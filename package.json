@@ -23,6 +23,7 @@
     "cf:dev:vierge": "node outils/cf-donnees.js vierge --env dev",
     "cf:dev:repartir": "node outils/cf-donnees.js repartir --env dev",
     "cf:dev:tic": "node outils/cf-tic.js",
-    "cf:adherents:importer": "node outils/cf-adherents.js"
+    "cf:adherents:importer": "node outils/cf-adherents.js",
+    "prod:sauvegarder": "node outils/sauvegarder-prod.js"
   }
 }

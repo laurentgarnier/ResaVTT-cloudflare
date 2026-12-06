@@ -80,11 +80,15 @@ Le choix se change ensuite à tout moment dans ⚙ Admin → Paramètres → Env
 3. 👤 Envoyer le lien `https://mobileapp.corbasvtt.workers.dev/sorties/` aux adhérents.
 
 ## 6. Sauvegarde du code de prod
-- 🤖 Premier envoi vers `github.com/CorbasVTT/MobileApp` (compte CorbasVTT dans le gestionnaire d'identifiants de Git),
-  puis à chaque mise en prod. Jamais de CSV, de secret ni de fichier `.wrangler/` : ils sont ignorés par git.
+- Fait le 06/12/2026 : un seul commit propre, auteur neutre « Corbas VTT » (aucune adresse personnelle), sans
+  l'historique du dépôt de dev ni `.github/workflows` (le jeton du compte CorbasVTT n'a pas le droit « workflow »).
+- Ensuite, à chaque mise en prod, une fois le travail commité : `npm run prod:sauvegarder`. Ajoute un commit
+  « Mise en prod — version N » à la branche locale `prod` et l'envoie sur `main` de CorbasVTT/MobileApp (remote `prod`,
+  compte CorbasVTT dans le gestionnaire d'identifiants de Git). Rien n'est envoyé si le code n'a pas changé.
+- Jamais de CSV, de secret ni de fichier `.wrangler/` : ils sont ignorés par git.
 
 ## Ensuite
 - Une évolution : la tester en dev (`cf:deployer:dev`, `cf:site:dev`), puis la publier en prod (`cf:deployer:prod`,
-  `cf:site:prod`) et la sauvegarder sur CorbasVTT/MobileApp. Le schéma de la base suit tout seul (tables et colonnes
+  `cf:site:prod`) et la sauvegarder sur CorbasVTT/MobileApp (`prod:sauvegarder`). Le schéma de la base suit tout seul (tables et colonnes
   ajoutées au premier appel).
 - Un domaine du club (par exemple `sorties.corbasvtt.fr`) pourra s'ajouter plus tard ; il est déjà reconnu comme prod.
