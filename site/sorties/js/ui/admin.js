@@ -383,9 +383,12 @@ function blocTitresSorties(titres) {
 
 const titresSaisis = (f) => [...f.querySelectorAll('[name="titre_sortie"]')].map((x) => x.value.trim()).filter(Boolean).join('\n');
 
-function titresVersSorties(regleId, texte, existantes) {
-  return texte.split('\n').map((t) => t.trim()).filter(Boolean).map((titre, i) => {
-    const avant = existantes.find((s) => s.titre === titre) || {};
+// Une sortie garde ses détails (lieu, km, trace…) si son nom est inchangé, ou si elle a été renommée à sa place.
+export function titresVersSorties(regleId, texte, existantes) {
+  const titres = texte.split('\n').map((t) => t.trim()).filter(Boolean);
+  return titres.map((titre, i) => {
+    const avant = existantes.find((s) => s.titre === titre)
+      || existantes.find((s) => Number(s.ordre) === i + 1 && !titres.includes(s.titre)) || {};
     return { ...avant, regle_id: regleId, ordre: String(i + 1), titre };
   });
 }

@@ -149,8 +149,22 @@ function enregistrerRegles(ctx, regles, regleSorties) {
   })).filter((rs) => rs.titre && lignesRegles.some((r) => r.id === rs.regle_id));
   ctx.depot.supprimer('Regles', () => true);
   ctx.depot.ajouter('Regles', lignesRegles);
+  const anciennes = ctx.depot.lire('RegleSorties');
   ctx.depot.supprimer('RegleSorties', () => true);
   ctx.depot.ajouter('RegleSorties', lignesRS);
+  reporterTitres(ctx, anciennes, lignesRS);
+}
+
+// Sortie renommée dans sa récurrence : les sorties à venir déjà créées prennent le nouveau nom,
+// sauf celles dont le nom a été changé à la main.
+function reporterTitres(ctx, anciennes, nouvelles) {
+  const aujourdhui = aujourdhuiLocal(ctx.services.maintenant());
+  for (const n of nouvelles) {
+    const a = anciennes.find((x) => x.regle_id === n.regle_id && String(x.ordre) === n.ordre);
+    if (!a || a.titre === n.titre) continue;
+    ctx.depot.modifier('Sorties', (s) => s.type === 'recurrente' && s.regle_id === n.regle_id && String(s.ordre) === n.ordre
+      && s.date >= aujourdhui && s.titre === a.titre, { titre: n.titre });
+  }
 }
 
 function enregistrerFermetures(ctx, u, fermetures) {
