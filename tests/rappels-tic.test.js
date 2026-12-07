@@ -168,5 +168,5 @@ test('rappel_envoyer_maintenant : un canal en échec → complet: false ; aucun 
   t.echouerMailSi(null);
   assert.deepEqual(t.appel('rappel_envoyer_maintenant', { jeton, type: 'G', id: 'g-weekend' }).data, { nb_sorties: 2, complet: true });
   t.depot.modifier('Regles', (r) => r.id === 'sm', { rappel_mail: false, rappel_whatsapp: false });
-  assert.deepEqual(t.appel('rappel_envoyer_maintenant', { jeton, type: 'R', id: 'sm' }).data, { nb_sorties: 1, complet: false });
+  assert.deepEqual(t.appel('rappel_envoyer_maintenant', { jeton, type: 'R', id: 'sm' }).data, { nb_sorties: 0, complet: false, aucun_canal: true });
 });

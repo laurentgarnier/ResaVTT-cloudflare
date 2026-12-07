@@ -333,3 +333,16 @@ test('nouvelle récurrence : l\'administrateur connecté est responsable par dé
   const html = renderAdmin(d, 'recurrences', { regleEditee: 'nouvelle' });
   assert.match(html, /value="\+33611111111" checked>/);
 });
+
+test('derniers envois : une étape sautée s\'affiche « sans objet », pas comme un échec', () => {
+  const d = donneesAdmin();
+  d.envois = [
+    { cle: 'rappel:R:sm:2026-12-10', etape_mail: 'ok', etape_whatsapp: 'sans objet', tentatives: '0', derniere_erreur: '', horodatage: 'h1' },
+    { cle: 'rappel:R:sa:2026-12-09', etape_mail: 'ok', etape_whatsapp: '', tentatives: '0', derniere_erreur: '', horodatage: 'h2' },
+    { cle: 'rappel:R:dm:2026-12-08', etape_mail: '', etape_whatsapp: 'ok', tentatives: '2', derniere_erreur: 'adresse_liste non renseignée', horodatage: 'h3' },
+  ];
+  const html = renderAdmin(d, 'messages');
+  assert.equal((html.match(/— WhatsApp \(sans objet\)/g) || []).length, 2);
+  assert.match(html, /✗ mail/);
+  assert.doesNotMatch(html, /✗ WhatsApp/);
+});

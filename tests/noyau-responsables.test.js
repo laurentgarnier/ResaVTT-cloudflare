@@ -127,3 +127,21 @@ test("changement de numéro ou suppression d'un adhérent : listes de responsabl
   assert.equal(t.depot.lire('Regles').find((x) => x.id === 'sm').responsables, PORTEUR.telephone);
   assert.equal(t.depot.lire('Rappels')[0].responsables, '');
 });
+
+test('envoi sans WhatsApp : l\'étape est notée « sans objet » dans les envois', () => {
+  const t = demo({ maintenant: new Date(2026, 10, 12, 18, 5) });
+  ticNoyau(t.ctx);
+  const envoi = t.depot.lire('Envois').find((e) => e.cle.startsWith('rappel:G:g-weekend'));
+  assert.equal(envoi.etape_mail, 'ok');
+  assert.equal(envoi.etape_whatsapp, 'sans objet');
+});
+
+test('rappel_envoyer_maintenant avec mail décoché et sans responsable : rien ne part, la réponse le dit', () => {
+  const t = demo({ groupe: { actif: false } });
+  t.depot.modifier('Regles', (r) => r.id === 'sm', { rappel_mail: false });
+  const jeton = adminVerifie(t);
+  const r = t.appel('rappel_envoyer_maintenant', { jeton, type: 'R', id: 'sm' });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.data.aucun_canal, true);
+  assert.equal(t.mails.length, 0);
+});

@@ -26,7 +26,9 @@ export function reglagesEnvoi(ctx) {
 export function envoyerEtapes(ctx, cle, etapes) {
   let ligne = ctx.depot.lire('Envois').find((e) => e.cle === cle);
   if (!ligne) {
-    ligne = { cle, etape_mail: '', etape_whatsapp: '', tentatives: '0', derniere_erreur: '', horodatage: horodatage(ctx) };
+    // Une étape absente (WhatsApp sans responsable, mail décoché…) est notée « sans objet » : ce n'est pas un échec.
+    const prevue = (nom) => (etapes.some((e) => e.nom === nom) ? '' : 'sans objet');
+    ligne = { cle, etape_mail: prevue('mail'), etape_whatsapp: prevue('whatsapp'), tentatives: '0', derniere_erreur: '', horodatage: horodatage(ctx) };
     ctx.depot.ajouter('Envois', [ligne]);
   }
   for (const etape of etapes) {

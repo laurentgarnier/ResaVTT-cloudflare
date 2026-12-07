@@ -229,6 +229,8 @@ export function envoyerRappelManuel(ctx, type, id, horodatage) {
   }
   if (!rappel) return null;
   rappel = avecWhatsAppEffectif(ctx, rappel);
+  // Mail décoché et pas de WhatsApp possible (décoché ou sans responsable) : rien à envoyer.
+  if (!rappel.mail && !rappel.whatsapp) return { nb_sorties: 0, complet: false, aucun_canal: true };
   const hourly = meteoServeur(ctx, lireCleValeur(ctx.depot.lire('Parametres')));
   const { etat, nb_sorties: nb } = envoyerRappelProgramme(ctx, rappel, `rappel-manuel:${type}:${id}:${horodatage}`, hourly);
   // Complet : au moins un canal demandé, et chacun a réussi.

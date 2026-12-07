@@ -283,14 +283,18 @@ function ongletParametres(d) {
   </form>`;
 }
 
-function etape(nom, valeur) {
-  return valeur === 'ok' ? `<span class="ok">✓ ${nom}</span>` : `<span class="ko">✗ ${nom}</span>`;
+// ✓ réussi, ✗ échoué (l'erreur est affichée), « — sans objet » pour une étape non demandée. Les anciens envois
+// notaient une étape sautée par un vide : sans erreur, un vide est donc aussi « sans objet ».
+function etape(nom, valeur, e = {}) {
+  if (valeur === 'ok') return `<span class="ok">✓ ${nom}</span>`;
+  if (valeur === 'sans objet' || (!valeur && !e.derniere_erreur)) return `<span class="mut">— ${nom} (sans objet)</span>`;
+  return `<span class="ko">✗ ${nom}</span>`;
 }
 
 function ongletMessages(d) {
   return `<div class="bloc"><h3>Rappels</h3><p class="meta">Les rappels se règlent dans chaque récurrence et dans l'onglet Rappels. ${REPERES_RAPPEL}</p></div>
     <div class="bloc"><h3>Derniers envois</h3>
-      ${d.envois.length ? d.envois.map((e) => `<div class="envoi"><span>${echapper(e.cle)}<br><small class="mut">${echapper(e.horodatage)}</small>${e.derniere_erreur ? `<br><small class="ko">${echapper(e.derniere_erreur)} (${echapper(e.tentatives)} essai·s)</small>` : ''}</span><span>${etape('mail', e.etape_mail)}<br>${etape('WhatsApp', e.etape_whatsapp)}</span></div>`).join('') : '<p class="mut">Aucun envoi pour l\'instant.</p>'}
+      ${d.envois.length ? d.envois.map((e) => `<div class="envoi"><span>${echapper(e.cle)}<br><small class="mut">${echapper(e.horodatage)}</small>${e.derniere_erreur ? `<br><small class="ko">${echapper(e.derniere_erreur)} (${echapper(e.tentatives)} essai·s)</small>` : ''}</span><span>${etape('mail', e.etape_mail, e)}<br>${etape('WhatsApp', e.etape_whatsapp, e)}</span></div>`).join('') : '<p class="mut">Aucun envoi pour l\'instant.</p>'}
     </div>
     <form class="bloc" id="form-modeles">
       <h3>Textes des messages</h3>
@@ -444,7 +448,8 @@ export function brancherAdmin(racine, actions, d, reafficher) {
       try {
         const r = await actions.appeler('rappel_envoyer_maintenant', { type, id: reste.join(':') });
         const nb = `${r.nb_sorties} sortie${r.nb_sorties > 1 ? 's' : ''}`;
-        actions.toast(!r.nb_sorties ? 'Aucune sortie à annoncer dans les 7 jours : rien n\'est parti.'
+        actions.toast(r.aucun_canal ? 'Rien n\'est parti : cochez « Mail à la liste » (ou WhatsApp avec un responsable), puis enregistrez.'
+          : !r.nb_sorties ?'Aucune sortie à annoncer dans les 7 jours : rien n\'est parti.'
           : r.complet ? `Rappel envoyé (${nb}) : vérifiez vos mails.` : `Envoi incomplet (${nb}) : voir les derniers envois dans Messages.`);
       } catch (e) { actions.toast(e.message); }
       b.disabled = false;
