@@ -1,5 +1,5 @@
 // Actions d'administration : code par mail, règles, fermetures, paramètres, modèles, géocodage, rappel immédiat.
-import { fenetre, aujourdhuiLocal } from '../../site/sorties/js/logique/dates.js';
+import { fenetre, aujourdhuiLocal, libelleJour } from '../../site/sorties/js/logique/dates.js';
 import { sortiesAAnnulerPourFermeture } from '../../site/sorties/js/logique/recurrences.js';
 import { MODELES_DEFAUT } from '../../site/sorties/js/logique/modeles.js';
 import { estVrai, lireCleValeur, erreurMetier, PARAMETRES_DEFAUT } from './schema.js';
@@ -126,7 +126,37 @@ function enregistrerRappels(ctx, rappels) {
   ctx.depot.ajouter('Rappels', lignes);
 }
 
-function enregistrerRegles(ctx, regles, regleSorties) {
+// Date de démarrage repoussée : les sorties à venir déjà créées avant la nouvelle date disparaissent du calendrier.
+// Sans inscrits, elles sont effacées ; avec des inscrits, elles sont annulées (et l'annulation est annoncée).
+// Les sorties passées restent (historique).
+function retirerAvantDepart(ctx, u, anciennes, nouvelles) {
+  const aujourdhui = aujourdhuiLocal(ctx.services.maintenant());
+  const inscrites = new Set(ctx.depot.lire('Inscriptions').map((i) => i.sortie_id));
+  for (const r of nouvelles) {
+    const avant = anciennes.find((x) => x.id === r.id);
+    if (!avant || !(r.date_depart > avant.date_depart)) continue;
+    const visees = ctx.depot.lire('Sorties').filter((s) => s.type === 'recurrente' && s.regle_id === r.id
+      && s.date >= aujourdhui && s.date < r.date_depart);
+    const aEffacer = new Set(visees.filter((s) => !inscrites.has(s.id)).map((s) => s.id));
+    if (aEffacer.size) {
+      ctx.depot.supprimer('Sorties', (s) => aEffacer.has(s.id));
+      ctx.depot.supprimer('Discussions', (m) => aEffacer.has(m.sortie_id));
+      for (const t of ctx.depot.lire('Traces').filter((x) => aEffacer.has(x.sortie_id))) {
+        if (!String(t.drive_id).startsWith('demo:')) ctx.services.fichiers.supprimer(t.drive_id);
+      }
+      ctx.depot.supprimer('Traces', (t) => aEffacer.has(t.sortie_id));
+    }
+    const motif = `La récurrence démarre désormais le ${libelleJour(r.date_depart).toLowerCase()}.`;
+    for (const s of visees.filter((x) => inscrites.has(x.id) && x.statut !== 'annulee')) {
+      ctx.depot.modifier('Sorties', (x) => x.id === s.id, {
+        statut: 'annulee', motif_annulation: motif, a_notifier: true, annulation_notifiee: false, modifie_par: u.nom, modifie_le: horodatage(ctx),
+      });
+      messageSysteme(ctx, s.id, `Sortie annulée : ${motif}`);
+    }
+  }
+}
+
+function enregistrerRegles(ctx, u, regles, regleSorties) {
   const nouveauxIds = {};
   let n = 0;
   const lignesRegles = regles.map((r) => {
@@ -149,6 +179,7 @@ function enregistrerRegles(ctx, regles, regleSorties) {
     regle_id: nouveauxIds[rs.regle_id] || texte(rs.regle_id, 60), ordre: String(Number(rs.ordre) || 1), titre: texte(rs.titre, 80),
     lieu: texte(rs.lieu, 120), km: texte(rs.km, 6), dplus: texte(rs.dplus, 6), description: texte(rs.description, 1000), trace_id: texte(rs.trace_id, 60),
   })).filter((rs) => rs.titre && lignesRegles.some((r) => r.id === rs.regle_id));
+  retirerAvantDepart(ctx, u, ctx.depot.lire('Regles'), lignesRegles);
   // Récurrence renommée : ses sorties qui portaient son ancien nom prennent le nouveau.
   const anciensNoms = new Map(ctx.depot.lire('Regles').map((r) => [r.id, r.nom]));
   for (const r of lignesRegles) {
@@ -206,7 +237,7 @@ function enregistrerCleValeur(ctx, onglet, valeurs, clesAutorisees) {
 
 export function actionAdminEnregistrer(ctx, u, req) {
   exigerAdminVerifie(u);
-  if (req.regles) enregistrerRegles(ctx, req.regles, req.regle_sorties);
+  if (req.regles) enregistrerRegles(ctx, u, req.regles, req.regle_sorties);
   if (req.rappels) enregistrerRappels(ctx, req.rappels);
   if (req.fermetures) enregistrerFermetures(ctx, u, req.fermetures);
   if (req.parametres) enregistrerCleValeur(ctx, 'Parametres', req.parametres, Object.keys(PARAMETRES_DEFAUT));
