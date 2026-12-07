@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="380" viewBox="0 0 960 380" font-family="Segoe UI, Arial, sans-serif">
+  <!-- Installer l'appli sur iPhone (Safari) : 3 étapes. Illustration, pas une capture d'écran. -->
+  <rect width="960" height="380" fill="#ffffff"/>
+  <text x="480" y="38" text-anchor="middle" font-size="26" font-weight="700" fill="#1f2937">Sur iPhone, avec Safari</text>
+
+  <!-- Étape 1 : bouton Partager -->
+  <g transform="translate(20,60)">
+    <rect width="290" height="300" rx="18" fill="#f3f4f6"/>
+    <circle cx="32" cy="32" r="20" fill="#c0392b"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">1</text>
+    <!-- barre du bas de Safari -->
+    <rect x="20" y="70" width="250" height="64" rx="32" fill="#ffffff" stroke="#d1d5db"/>
+    <text x="50" y="112" font-size="30" fill="#007aff">‹</text>
+    <text x="90" y="112" font-size="30" fill="#c7c7cc">›</text>
+    <circle cx="145" cy="102" r="27" fill="none" stroke="#c0392b" stroke-width="4"/>
+    <g transform="translate(145,104)" fill="none" stroke="#007aff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-6,-6 H-11 V14 H11 V-6 H6"/>
+      <path d="M0,4 V-18"/>
+      <path d="M-6,-12 L0,-18 L6,-12"/>
+    </g>
+    <g transform="translate(198,102)" fill="none" stroke="#007aff" stroke-width="2.5"><path d="M-10,-9 h8 a3,3 0 0 1 2,1 a3,3 0 0 1 2,-1 h8 v17 h-8 a3,3 0 0 0 -2,1 a3,3 0 0 0 -2,-1 h-8 z"/></g>
+    <g transform="translate(240,102)" fill="none" stroke="#007aff" stroke-width="2.5"><rect x="-9" y="-6" width="14" height="14" rx="2"/><path d="M-5,-10 h12 a2,2 0 0 1 2,2 v12"/></g>
+    <text x="145" y="180" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2937">Touchez « Partager »</text>
+    <text x="145" y="206" text-anchor="middle" font-size="17" fill="#374151">le carré avec une flèche</text>
+    <text x="145" y="228" text-anchor="middle" font-size="17" fill="#374151">vers le haut, en bas de l'écran</text>
+    <text x="145" y="264" text-anchor="middle" font-size="15" font-style="italic" fill="#6b7280">Pas de carré ? Touchez d'abord</text>
+    <text x="145" y="284" text-anchor="middle" font-size="15" font-style="italic" fill="#6b7280">les 3 petits points « ⋯ »</text>
+  </g>
+
+  <!-- Étape 2 : Sur l'écran d'accueil -->
+  <g transform="translate(335,60)">
+    <rect width="290" height="300" rx="18" fill="#f3f4f6"/>
+    <circle cx="32" cy="32" r="20" fill="#c0392b"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">2</text>
+    <rect x="20" y="66" width="250" height="44" rx="10" fill="#ffffff"/>
+    <text x="36" y="94" font-size="17" fill="#9ca3af">Ajouter aux favoris</text>
+    <rect x="16" y="118" width="258" height="52" rx="12" fill="#ffffff" stroke="#c0392b" stroke-width="4"/>
+    <text x="34" y="150" font-size="18" font-weight="600" fill="#111827">Sur l'écran d'accueil</text>
+    <g transform="translate(248,144)" fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round"><rect x="-11" y="-11" width="22" height="22" rx="5"/><path d="M0,-6 V6 M-6,0 H6"/></g>
+    <rect x="20" y="178" width="250" height="44" rx="10" fill="#ffffff"/>
+    <text x="36" y="206" font-size="17" fill="#9ca3af">Imprimer</text>
+    <text x="145" y="256" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2937">Descendez, puis touchez</text>
+    <text x="145" y="282" text-anchor="middle" font-size="18" fill="#374151">« Sur l'écran d'accueil »</text>
+  </g>
+
+  <!-- Étape 3 : Ajouter -->
+  <g transform="translate(650,60)">
+    <rect width="290" height="300" rx="18" fill="#f3f4f6"/>
+    <circle cx="32" cy="32" r="20" fill="#c0392b"/><text x="32" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">3</text>
+    <rect x="20" y="66" width="250" height="150" rx="12" fill="#ffffff"/>
+    <text x="40" y="100" font-size="17" fill="#007aff">Annuler</text>
+    <rect x="186" y="74" width="80" height="40" rx="10" fill="none" stroke="#c0392b" stroke-width="4"/>
+    <text x="226" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#007aff">Ajouter</text>
+    <rect x="40" y="130" width="54" height="54" rx="12" fill="#c0392b"/>
+    <text x="67" y="166" text-anchor="middle" font-size="26" fill="#fff">🚵</text>
+    <text x="108" y="164" font-size="17" fill="#111827">Sorties VTT</text>
+    <text x="145" y="256" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2937">Touchez « Ajouter »</text>
+    <text x="145" y="282" text-anchor="middle" font-size="17" fill="#374151">en haut à droite : c'est fini !</text>
+  </g>
+</svg>
