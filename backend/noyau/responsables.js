@@ -29,7 +29,7 @@ const avecAdresse = (a) => estVrai(a.actif) && String(a.email || '').includes('@
 
 // Adhérents proposés comme responsables : actifs, avec une adresse mail.
 export function responsablesPossibles(ctx) {
-  return ctx.adherents.lire().filter(avecAdresse).map((a) => ({ telephone: a.telephone, nom: a.nom }))
+  return ctx.adherents.lire().filter(avecAdresse).map((a) => ({ telephone: a.telephone, nom: a.nom, admin: estVrai(a.admin) }))
     .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
 }
 

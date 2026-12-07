@@ -567,6 +567,8 @@ fieldset.responsables { border: 1px solid var(--line); border-radius: 10px; padd
 fieldset.responsables legend { font-weight: 600; padding: 0 4px; }
 .liste-responsables { max-height: 220px; overflow-y: auto; margin-top: 8px; }
 .liste-responsables .case[hidden] { display: none; }
+/* Hors administrateurs : masqués tant qu'on n'a pas cliqué sur « Voir les autres adhérents » ni cherché (sauf s'ils sont choisis). */
+fieldset.responsables:not(.tous) .case.autre:not(.choisi) { display: none; }
 .masque { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .statut-oui { color: var(--vert, #2e6b12); font-weight: 800; }
 .statut-non { color: var(--mut); }

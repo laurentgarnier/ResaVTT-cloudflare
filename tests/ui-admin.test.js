@@ -314,3 +314,22 @@ test('responsable choisi qui n\'a plus d\'adresse : gardé coché, signalé', ()
   const regle = renderAdmin(d, 'recurrences', { regleEditee: 'sm' });
   assert.match(regle, /value="\+33600000005" checked>[^<]*<small class="mut">\(sans adresse mail : ne reçoit rien\)<\/small>/);
 });
+
+test('responsables : administrateurs seuls par défaut, un bouton montre les autres adhérents ; un adhérent choisi reste visible', () => {
+  const d = donneesAdmin((t) => { t.adherents.find((a) => a.telephone === '+33600000002').email = 'ben@example.org'; });
+  assert.equal(d.responsables_possibles.find((a) => a.telephone === '+33600000002').admin, false);
+  assert.equal(d.responsables_possibles.find((a) => a.telephone === '+33611111111').admin, true);
+  const html = renderAdmin(d, 'recurrences', { regleEditee: 'sm' });
+  assert.match(html, /<label class="case autre" [^>]*><input type="checkbox" name="responsables" value="\+33600000002">/);
+  assert.match(html, /<label class="case" [^>]*><input type="checkbox" name="responsables" value="\+33611111111" checked>/);
+  assert.match(html, /data-action="voir-autres-responsables"[^>]*>Voir les autres adhérents \(1\)/);
+  d.regles.find((r) => r.id === 'sm').responsables = ['+33600000002'];
+  assert.match(renderAdmin(d, 'recurrences', { regleEditee: 'sm' }), /<label class="case autre choisi" [^>]*><input type="checkbox" name="responsables" value="\+33600000002" checked>/);
+});
+
+test('nouvelle récurrence : l\'administrateur connecté est responsable par défaut', () => {
+  const d = donneesAdmin();
+  assert.equal(d.moi, '+33611111111');
+  const html = renderAdmin(d, 'recurrences', { regleEditee: 'nouvelle' });
+  assert.match(html, /value="\+33611111111" checked>/);
+});

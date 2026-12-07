@@ -103,7 +103,7 @@ test('admin : responsables enregistrés (inconnus écartés), relus en liste ; a
   const jeton = adminVerifie(t);
   const d = t.appel('admin_lire', { jeton }).data;
   assert.deepEqual(d.responsables_possibles.map((a) => a.telephone).sort(), [BEN, PORTEUR.telephone].sort());
-  assert.deepEqual(Object.keys(d.responsables_possibles[0]).sort(), ['nom', 'telephone']);
+  assert.deepEqual(Object.keys(d.responsables_possibles[0]).sort(), ['admin', 'nom', 'telephone']);
   const regles = d.regles.map((r) => (r.id === 'sm' ? { ...r, responsables: [BEN, '+33999999999', PORTEUR.telephone] } : r));
   const rappels = d.rappels.map((g) => ({ ...g, responsables: BEN }));
   const r = t.appel('admin_enregistrer', { jeton, regles, regle_sorties: d.regle_sorties, rappels });

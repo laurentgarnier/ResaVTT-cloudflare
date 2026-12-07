@@ -72,14 +72,23 @@ function libelleResponsables(d, tels) {
 function blocResponsables(d, choisis = [], aide = '') {
   const possibles = d.responsables_possibles || [];
   const orphelins = choisis.filter((t) => !possibles.some((a) => a.telephone === t)).map((t) => ({ telephone: t, nom: t, sansAdresse: true }));
-  const cases = [...orphelins, ...possibles].map((a) => `<label class="case" data-nom="${echapper(String(a.nom).toLowerCase())}"><input type="checkbox" name="responsables" value="${echapper(a.telephone)}"${choisis.includes(a.telephone) ? ' checked' : ''}> ${echapper(a.nom)}${a.sansAdresse ? ' <small class="mut">(sans adresse mail : ne reçoit rien)</small>' : ''}</label>`).join('');
+  // Les administrateurs d'abord ; les autres adhérents sont masqués (sauf s'ils sont déjà choisis) jusqu'au clic sur le bouton.
+  const autres = possibles.filter((a) => !a.admin);
+  const classe = (a) => ['case', !a.admin && !a.sansAdresse ? 'autre' : '', !a.admin && !a.sansAdresse && choisis.includes(a.telephone) ? 'choisi' : ''].filter(Boolean).join(' ');
+  const voirAutres = autres.length
+    ? `<button type="button" class="lien-plus voir-autres" data-action="voir-autres-responsables">Voir les autres adhérents (${autres.length})</button>` : '';
+  const cases = [...orphelins, ...possibles.filter((a) => a.admin), ...autres].map((a) => `<label class="${classe(a)}" data-nom="${echapper(String(a.nom).toLowerCase())}"><input type="checkbox" name="responsables" value="${echapper(a.telephone)}"${choisis.includes(a.telephone) ? ' checked' : ''}> ${echapper(a.nom)}${a.sansAdresse ? ' <small class="mut">(sans adresse mail : ne reçoit rien)</small>' : ''}</label>`).join('');
   return `<fieldset class="responsables">
     <legend>Responsables</legend>
     <p class="meta">Ils reçoivent par mail le message WhatsApp à poster (rappels, annulations) et peuvent annuler les sorties. Sans responsable, pas de message WhatsApp. ${aide}</p>
     <input type="search" class="recherche-responsables" placeholder="Rechercher un adhérent" aria-label="Rechercher un responsable" autocomplete="off">
     <div class="cases liste-responsables">${cases || '<p class="mut">Aucun adhérent actif avec une adresse mail.</p>'}</div>
+    ${voirAutres}
   </fieldset>`;
 }
+
+// Nouvelle récurrence : l'administrateur connecté, s'il peut recevoir les messages (adresse mail connue).
+const responsableParDefaut = (d) => ((d.responsables_possibles || []).some((a) => a.telephone === d.moi) ? [d.moi] : []);
 
 const responsablesCoches = (f) => [...f.querySelectorAll('input[name="responsables"]:checked')].map((c) => c.value);
 
@@ -122,7 +131,7 @@ function formulaireRegle(regle, sorties, d = {}) {
       <div><label>À partir du</label><input name="date_depart" type="date" value="${echapper(r.date_depart)}" required></div>
     </div>
     ${blocTitresSorties(sorties.map((s) => s.titre))}
-    ${blocResponsables(d, r.responsables || [], aideResponsablesRegle(d, regle))}
+    ${blocResponsables(d, regle ? r.responsables || [] : responsableParDefaut(d), aideResponsablesRegle(d, regle))}
     ${sectionRappel(d, regle)}
     <div class="actions"><button class="btn p" type="submit">Enregistrer</button><a class="btn o" href="#/admin/recurrences">Annuler</a></div>
   </form>`;
@@ -396,6 +405,8 @@ export function titresVersSorties(regleId, texte, existantes) {
 export function brancherAdmin(racine, actions, d, reafficher) {
   brancherBlocDeparts(racine); // écran d'une récurrence : ajouter ou retirer un départ
   racine.addEventListener('click', (ev) => {
+    const voir = ev.target.closest('[data-action="voir-autres-responsables"]');
+    if (voir) { voir.closest('fieldset').classList.add('tous'); voir.remove(); return; }
     const b = ev.target.closest('[data-action="ajouter-titre"], [data-action="retirer-titre"]');
     if (!b) return;
     if (b.dataset.action === 'retirer-titre') { b.closest('.ligne-titre').remove(); return; }
@@ -461,6 +472,8 @@ export function brancherAdmin(racine, actions, d, reafficher) {
   racine.addEventListener('input', (ev) => {
     if (!ev.target.matches('.recherche-responsables')) return;
     const texte = ev.target.value.trim().toLowerCase();
+    // Une recherche porte sur tous les adhérents, administrateurs ou non.
+    if (texte) { ev.target.closest('fieldset').classList.add('tous'); ev.target.closest('fieldset').querySelector('.voir-autres')?.remove(); }
     for (const l of ev.target.closest('fieldset').querySelectorAll('.liste-responsables .case')) l.hidden = !!texte && !l.dataset.nom.includes(texte);
   });
   racine.addEventListener('submit', (ev) => {

@@ -64,6 +64,8 @@ export function actionAdminLire(ctx, u) {
     rappels: ctx.depot.lire('Rappels').map((g) => ({ ...booleens(g, ['actif', 'mail', 'whatsapp']), jour: String(g.jour), heure: heureCourte(g.heure),
       regle_ids: regleIdsDuGroupe(g), responsables: telephonesDe(g.responsables) })),
     responsables_possibles: responsablesPossibles(ctx),
+    // Numéro de l'administrateur connecté : responsable proposé par défaut d'une nouvelle récurrence.
+    moi: u.telephone,
     regle_sorties: ctx.depot.lire('RegleSorties'),
     fermetures: ctx.depot.lire('Fermetures'),
     parametres: { ...PARAMETRES_DEFAUT, ...lireCleValeur(ctx.depot.lire('Parametres')) },
