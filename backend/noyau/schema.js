@@ -6,7 +6,7 @@ export const ONGLETS = {
   Personnes: ['id', 'telephone', 'nom_affiche', 'actif'],
   Sorties: ['id', 'date', 'heure', 'titre', 'point_rdv', 'lieu', 'km', 'dplus', 'description', 'type', 'regle_id', 'ordre', 'trace_regle_id',
     'createur_tel', 'createur_nom', 'statut', 'motif_annulation', 'a_notifier', 'annulation_notifiee', 'modifie_par', 'modifie_le', 'traces_masquees', 'cree_le',
-    'autres_departs'],
+    'autres_departs', 'titre_modifie'],
   Inscriptions: ['sortie_id', 'personne_id', 'nom_affiche', 'telephone', 'horodatage', 'depart_id'],
   Discussions: ['id', 'sortie_id', 'auteur_nom', 'telephone', 'texte', 'trace_id', 'horodatage', 'supprime', 'systeme'],
   Traces: ['id', 'sortie_id', 'regle_id', 'nom_fichier', 'drive_id', 'km', 'dplus', 'ajoute_par_tel', 'ajoute_par_nom', 'horodatage'],

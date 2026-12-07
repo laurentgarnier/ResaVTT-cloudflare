@@ -149,23 +149,27 @@ function enregistrerRegles(ctx, regles, regleSorties) {
     regle_id: nouveauxIds[rs.regle_id] || texte(rs.regle_id, 60), ordre: String(Number(rs.ordre) || 1), titre: texte(rs.titre, 80),
     lieu: texte(rs.lieu, 120), km: texte(rs.km, 6), dplus: texte(rs.dplus, 6), description: texte(rs.description, 1000), trace_id: texte(rs.trace_id, 60),
   })).filter((rs) => rs.titre && lignesRegles.some((r) => r.id === rs.regle_id));
+  // Récurrence renommée : ses sorties qui portaient son ancien nom prennent le nouveau.
+  const anciensNoms = new Map(ctx.depot.lire('Regles').map((r) => [r.id, r.nom]));
+  for (const r of lignesRegles) {
+    const ancien = anciensNoms.get(r.id);
+    if (!ancien || ancien === r.nom) continue;
+    for (const rs of lignesRS) if (rs.regle_id === r.id && rs.titre === ancien) rs.titre = r.nom;
+  }
   ctx.depot.supprimer('Regles', () => true);
   ctx.depot.ajouter('Regles', lignesRegles);
-  const anciennes = ctx.depot.lire('RegleSorties');
   ctx.depot.supprimer('RegleSorties', () => true);
   ctx.depot.ajouter('RegleSorties', lignesRS);
-  reporterTitres(ctx, anciennes, lignesRS);
+  reporterTitres(ctx, lignesRS);
 }
 
-// Sortie renommée dans sa récurrence : les sorties à venir déjà créées prennent le nouveau nom,
-// sauf celles dont le nom a été changé à la main.
-function reporterTitres(ctx, anciennes, nouvelles) {
+// Les sorties à venir déjà créées prennent le nom de leur sortie dans la récurrence (ce qui rattrape aussi un
+// renommage plus ancien), sauf celles dont le nom a été changé à la main avec ✎ Modifier.
+function reporterTitres(ctx, nouvelles) {
   const aujourdhui = aujourdhuiLocal(ctx.services.maintenant());
   for (const n of nouvelles) {
-    const a = anciennes.find((x) => x.regle_id === n.regle_id && String(x.ordre) === n.ordre);
-    if (!a || a.titre === n.titre) continue;
     ctx.depot.modifier('Sorties', (s) => s.type === 'recurrente' && s.regle_id === n.regle_id && String(s.ordre) === n.ordre
-      && s.date >= aujourdhui && s.titre === a.titre, { titre: n.titre });
+      && s.date >= aujourdhui && s.titre !== n.titre && !estVrai(s.titre_modifie), { titre: n.titre });
   }
 }
 

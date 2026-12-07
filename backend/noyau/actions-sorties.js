@@ -75,6 +75,8 @@ export function actionSortieModifier(ctx, u, req) {
   for (const c of CHAMPS_MODIFIABLES) if (req[c] !== undefined) champs[c] = nettoyer(req[c], c === 'description' ? 1000 : 120);
   if (req.autres_departs !== undefined) champs.autres_departs = autresDepartsPropres(req.autres_departs);
   verifierChamps({ ...s, ...champs });
+  // Nom changé à la main : la sortie le garde même si sa récurrence est renommée ensuite.
+  if (champs.titre !== undefined && champs.titre !== s.titre) champs.titre_modifie = true;
   ctx.depot.modifier('Sorties', (x) => x.id === s.id, { ...champs, modifie_par: u.nom, modifie_le: horodatage(ctx) });
   // Un départ retiré : ses inscrits passent au premier départ.
   if (champs.autres_departs !== undefined) {
