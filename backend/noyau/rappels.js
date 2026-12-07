@@ -107,12 +107,14 @@ function lieuAnnonce(s) {
 }
 
 // Objet et texte d'un rappel : repères {{nom}}, {{liste_sorties}}, {{lien}}, et ceux de la première sortie annoncée.
-export function composerMessage(rappel, sorties, hourly, urlAppli) {
+export function composerMessage(rappel, sorties, hourly, urlAppli, { meteoIndisponible = false } = {}) {
+  // Météo demandée mais injoignable (après l'attente) : « Météo indisponible » plutôt que « pas encore disponible ».
+  const ligneMeteo = (s) => (!hourly && meteoIndisponible ? 'Météo indisponible' : ligneMeteoTexte(meteoDe(s, hourly)));
   const lignes = sorties.map((s) => {
     const lien = lienSortie(urlAppli, s.id);
     return [
       `🚵 ${libelleJour(s.date)} ${s.heure} – ${s.titre}${lieuAnnonce(s)}`,
-      `   ${ligneMeteoTexte(meteoDe(s, hourly))}`,
+      `   ${ligneMeteo(s)}`,
       lien ? `   👉 ${lien}` : '',
     ].filter(Boolean).join('\n');
   });
@@ -126,7 +128,7 @@ export function composerMessage(rappel, sorties, hourly, urlAppli) {
     heure: premiere.heure || '',
     point_rdv: premiere.point_rdv || '',
     departs: premiere.date ? libelleDeparts(premiere) : '',
-    meteo: premiere.date ? ligneMeteoTexte(meteoDe(premiere, hourly)) : '',
+    meteo: premiere.date ? ligneMeteo(premiere) : '',
     lien_sortie: premiere.id ? lienSortie(urlAppli, premiere.id) : '',
   };
   return { objet: remplirModele(rappel.objet || '', valeurs), texte: aerer(remplirModele(rappel.texte || '', valeurs)) };
@@ -150,11 +152,11 @@ export function aerer(texte) {
 }
 
 // Envoie un rappel (programmé ou manuel) sur ses canaux. Aucune sortie à annoncer : rien ne part, rien n'est noté.
-export function envoyerRappelProgramme(ctx, rappel, cle, hourly) {
+export function envoyerRappelProgramme(ctx, rappel, cle, hourly, options = {}) {
   const sorties = sortiesAAnnoncer(ctx.depot.lire('Sorties'), rappel.regle_ids, ctx.services.maintenant());
   if (!sorties.length) return { etat: null, nb_sorties: 0 };
   const parametres = lireCleValeur(ctx.depot.lire('Parametres'));
-  const m = composerMessage(rappel, sorties, hourly, parametres.url_appli);
+  const m = composerMessage(rappel, sorties, hourly, parametres.url_appli, options);
   const etapes = etapesMessage(ctx, m.objet, m.texte, m.texte, { mail: !!rappel.mail, whatsapp: adressesWhatsApp(ctx, rappel) });
   return { etat: envoyerEtapes(ctx, cle, etapes), nb_sorties: sorties.length };
 }
@@ -211,8 +213,30 @@ export function rappelsDuTic(ctx, maintenant) {
     .filter(({ rappel, cle }) => resteAEnvoyer(rappel, envois.get(cle)))
     .filter(({ rappel }) => sortiesAAnnoncer(sorties, rappel.regle_ids, maintenant).length > 0);
   if (!aEnvoyer.length) return;
-  const hourly = meteoServeur(ctx, lireCleValeur(ctx.depot.lire('Parametres')));
-  for (const { rappel, cle } of aEnvoyer) envoyerRappelProgramme(ctx, rappel, cle, hourly);
+  const parametres = lireCleValeur(ctx.depot.lire('Parametres'));
+  const hourly = meteoServeur(ctx, parametres);
+  const meteoIndisponible = !hourly && meteoAttendue(parametres);
+  for (const { rappel, cle } of aEnvoyer) {
+    const ligne = envois.get(cle);
+    if (meteoIndisponible && !attenteMeteoEcoulee(ctx, rappel, cle, ligne, maintenant)) continue;
+    if (ligne && String(ligne.derniere_erreur).startsWith(EN_ATTENTE_METEO)) ctx.depot.modifier('Envois', (e) => e.cle === cle, { derniere_erreur: '' });
+    envoyerRappelProgramme(ctx, rappel, cle, hourly, { meteoIndisponible });
+  }
+}
+
+// ——— Attente de la météo ———
+// Un rappel part avec la météo. Si elle est injoignable à l'échéance, il attend ATTENTE_METEO_MS (la tâche planifiée
+// repasse 5 minutes après), puis part avec « Météo indisponible ». L'attente est notée dans Envois (premier essai).
+const ATTENTE_METEO_MS = 5 * 60 * 1000;
+const EN_ATTENTE_METEO = 'Météo indisponible';
+
+const meteoAttendue = (parametres) => !!(parametres.commune_lat && parametres.commune_lon);
+
+function attenteMeteoEcoulee(ctx, rappel, cle, ligne, maintenant) {
+  if (ligne) return maintenant.getTime() - new Date(ligne.horodatage).getTime() >= ATTENTE_METEO_MS;
+  ctx.depot.ajouter('Envois', [{ cle, etape_mail: rappel.mail ? '' : 'sans objet', etape_whatsapp: rappel.whatsapp ? '' : 'sans objet',
+    tentatives: '0', derniere_erreur: `${EN_ATTENTE_METEO} : nouvel essai dans 5 minutes.`, horodatage: maintenant.toISOString() }]);
+  return false;
 }
 
 // « Envoyer maintenant » : même désactivé ou couvert par un groupe, le rappel part.
@@ -231,8 +255,10 @@ export function envoyerRappelManuel(ctx, type, id, horodatage) {
   rappel = avecWhatsAppEffectif(ctx, rappel);
   // Mail décoché et pas de WhatsApp possible (décoché ou sans responsable) : rien à envoyer.
   if (!rappel.mail && !rappel.whatsapp) return { nb_sorties: 0, complet: false, aucun_canal: true };
-  const hourly = meteoServeur(ctx, lireCleValeur(ctx.depot.lire('Parametres')));
-  const { etat, nb_sorties: nb } = envoyerRappelProgramme(ctx, rappel, `rappel-manuel:${type}:${id}:${horodatage}`, hourly);
+  const parametres = lireCleValeur(ctx.depot.lire('Parametres'));
+  const hourly = meteoServeur(ctx, parametres);
+  const { etat, nb_sorties: nb } = envoyerRappelProgramme(ctx, rappel, `rappel-manuel:${type}:${id}:${horodatage}`, hourly,
+    { meteoIndisponible: !hourly && meteoAttendue(parametres) });
   // Complet : au moins un canal demandé, et chacun a réussi.
   const complet = !!etat && (rappel.mail || rappel.whatsapp)
     && (!rappel.mail || etat.etape_mail === 'ok') && (!rappel.whatsapp || etat.etape_whatsapp === 'ok');

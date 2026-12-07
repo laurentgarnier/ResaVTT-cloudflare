@@ -67,9 +67,10 @@ class_name = "VerrouSorties"
 name = "mobileapp-api"
 account_id = "3fe3ff23d143629c952ea2ea43dc9647"
 
-# Le compte du club a ses tâches planifiées libres : le tic tourne ici, toutes les heures.
+# Le compte du club a ses tâches planifiées libres : le tic tourne ici, toutes les heures, et repasse 5 minutes après
+# pour un rappel qui attend la météo (Open-Meteo injoignable au premier passage).
 [env.prod.triggers]
-crons = ["5 * * * *"]
+crons = ["5 * * * *", "10 * * * *"]
 
 [[env.prod.d1_databases]]
 binding = "DB"

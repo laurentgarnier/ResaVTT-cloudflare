@@ -97,6 +97,9 @@ async function satisfaire(env, besoins, connus, tables) {
     }
   }
   for (const id of besoins.fichiers) connus.fichiers.set(id, await env.TRACES.get(id));
+  // Un mail préparé alors qu'il manquait une donnée (la météo, une table…) peut changer à la passe suivante : il
+  // n'est envoyé que par une passe qui avait tout ce qu'il lui fallait, sinon il partirait deux fois.
+  if (besoins.tables.size || besoins.http.size || besoins.fichiers.size) return;
   for (const [cle, m] of besoins.mails) {
     try {
       await envoyerMail(env, m, fetchImpl);

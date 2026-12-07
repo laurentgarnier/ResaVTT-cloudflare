@@ -15,7 +15,7 @@ function adminVerifie(t) {
 
 function compterMeteo(t) {
   const appels = [];
-  t.ctx.services.http = (url) => { appels.push(url); return { hourly: null }; };
+  t.ctx.services.http = (url) => { appels.push(url); return { hourly: { time: [] } }; };
   return appels;
 }
 

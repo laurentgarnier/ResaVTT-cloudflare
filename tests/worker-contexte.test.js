@@ -92,3 +92,17 @@ test('trop de passes : erreur technique, rien n\'est écrit', async () => {
   assert.equal(n, MAX_PASSES);
   assert.ok(!(await chargerTables(env.DB, ['Personnes'])).Personnes.some((p) => String(p.id).startsWith('x')));
 });
+
+test('rappel avec la météo : un seul mail par destinataire (pas un premier sans météo, puis un second avec)', async () => {
+  const { fabriquerHoraire } = await import('./aides/meteo.js');
+  const env = await creerEnvFactice();
+  const h = {};
+  for (let i = 8; i <= 18; i++) h[i] = { t: 10, p: 0, c: 0, v: 5, d: 45 };
+  const hourly = fabriquerHoraire('2026-11-14', h).hourly || fabriquerHoraire('2026-11-14', h);
+  env.fetchImpl = async (url) => { env.appels.push(String(url)); return { ok: true, json: async () => ({ hourly }) }; };
+  const jeton = await adminVerifie(env);
+  const r = await appel(env, { action: 'rappel_envoyer_maintenant', jeton, type: 'G', id: 'g-weekend' });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(env.passerelle.mails.length, 2, env.passerelle.mails.map((m) => m.subject).join(' | '));
+  assert.doesNotMatch(env.passerelle.mails[0].body, /Météo (pas encore )?indisponible|pas encore disponible/);
+});

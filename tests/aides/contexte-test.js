@@ -35,7 +35,8 @@ export function contexteTest({ maintenant = new Date(2026, 10, 12, 20, 0), porte
         lire: (id) => (id.startsWith('demo:') ? TRACES_DEMO[id.slice(5)] : fichiers.get(id)),
         supprimer: (id) => { fichiers.delete(id); },
       },
-      http: () => ({ results: [{ name: 'Fontainebleau', admin2: 'Seine-et-Marne', latitude: 48.4, longitude: 2.7 }] }),
+      // Géocodage et météo (prévision vide : « Météo pas encore disponible »), qui répond toujours.
+      http: () => ({ results: [{ name: 'Fontainebleau', admin2: 'Seine-et-Marne', latitude: 48.4, longitude: 2.7 }], hourly: { time: [] } }),
     },
     journal: () => {},
   };
