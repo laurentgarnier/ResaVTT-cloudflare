@@ -76,8 +76,9 @@ function formulaireEvenement(e) {
     <label for="ev-titre">Titre</label><input id="ev-titre" name="titre" value="${echapper(e.titre || '')}" maxlength="80" required>
     <div class="ligne2">
       <div><label for="ev-date">Date</label><input id="ev-date" name="date" type="date" value="${echapper(e.date || '')}" required></div>
-      <div><label for="ev-fin">Date de fin (si plusieurs jours)</label><input id="ev-fin" name="date_fin" type="date" value="${echapper(e.date_fin || '')}"></div>
+      <div><label for="ev-fin">Date de fin</label><input id="ev-fin" name="date_fin" type="date" value="${echapper(e.date_fin || '')}"></div>
     </div>
+    <p class="meta">Date de fin : seulement si l'évènement dure plusieurs jours (week-end, séjour).</p>
     <label for="ev-texte">Texte</label><textarea id="ev-texte" name="texte" rows="5" maxlength="2000">${echapper(e.texte || '')}</textarea>
     <label for="ev-image">Image (facultative)</label>
     <div class="choix-image">

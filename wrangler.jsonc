@@ -9,6 +9,14 @@
   "assets": {
     "directory": "site"
   },
+  // Journaux du Worker (tableau de bord Cloudflare) : réglage hérité par les environnements dev et prod.
+  "observability": {
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+      "persist": true
+    }
+  },
   "env": {
     "dev": {
       "account_id": "7b91658eae00abae2ca28ce4f662efba",
