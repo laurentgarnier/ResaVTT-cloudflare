@@ -10,7 +10,7 @@ import { lienWhatsApp } from './logique/modeles.js';
 import { surveillerMisesAJour } from './maj-appli.js';
 import { lireAffichage, enregistrerAffichage, renderSelecteurAffichage, choixAffichage, THEMES } from './ui/affichage.js';
 import { renderMenuBas, renderProfil, renderBlocAffichage } from './ui/profil.js';
-import { ICONE_REMORQUE_PETITE } from './logique/icones.js';
+import { ICONE_REMORQUE_PETITE, ICONE_DATES_PETITE } from './logique/icones.js';
 import { renderSortie, brancherSortie, arreterDiscussion } from './ui/sortie.js';
 import { chargerMeteo, meteoParDate, heuresDuJour } from './ui/meteo-vue.js';
 import { valeursParDefaut, sortiesMemeCreneau, renderFormulaire, brancherFormulaire, renderPersonnes, brancherPersonnes } from './ui/formulaire.js';
@@ -18,6 +18,7 @@ import { creneau as creneauDe } from './logique/dates.js';
 import { renderAdmin, renderCode, brancherAdmin, brancherCode } from './ui/admin.js';
 import { brancherAdherents } from './ui/adherents.js';
 import { renderRemorque, brancherRemorque } from './ui/remorque.js';
+import { renderDates, brancherDates } from './ui/evenements.js';
 import { renderEncartInstallation, plateformeDepuis } from './ui/installation.js';
 import { reaffichageAutomatiquePermis, destinationApresConnexion, doitRelireCalendrier, calendrierAChange, INTERVALLE_CALENDRIER_MS, destinationLienCourt, vueDuCalendrier } from './ui/navigation.js';
 import { creerAttente } from './ui/attente.js';
@@ -171,6 +172,7 @@ function afficherBarre() {
     <button type="button" class="chip" id="bouton-affichage" aria-label="Affichage">🎨<span class="optionnel"> Affichage</span></button>
     ${cal ? `<span class="chip optionnel">Connecté : ${echapper(cal.moi.nom)}</span>
       <a class="chip" href="#/personnes">👪 Personnes</a>
+      ${cal.dates && cal.dates.active ? `<a class="chip chip-dates" href="#/dates">${ICONE_DATES_PETITE}<span class="optionnel"> Dates</span></a>` : ''}
       ${boutonRemorque(cal.remorque)}
       ${cal.est_admin ? '<a class="chip" href="#/admin">⚙ Admin</a>' : ''}
       <a class="chip optionnel" href="#/deconnexion">Déconnexion</a>` : ''}`;
@@ -396,6 +398,16 @@ async function afficherAdmin(racine, onglet, initiales = {}) {
   await afficher();
 }
 
+async function afficherDates(racine) {
+  if (!etat.cal.dates || !etat.cal.dates.active) {
+    racine.innerHTML = '<p class="mut">Les dates à retenir ne sont pas ouvertes.</p><a class="btn o" href="#/">Retour au calendrier</a>';
+    return;
+  }
+  const d = await actions.appeler('evenements_lire');
+  racine.innerHTML = renderDates(d);
+  brancherDates(racine, d);
+}
+
 async function afficherRemorque(racine, mois) {
   if (!etat.cal.remorque || !etat.cal.remorque.active) {
     racine.innerHTML = '<p class="mut">La réservation de la remorque n’est pas ouverte.</p><a class="btn o" href="#/">Retour au calendrier</a>';
@@ -419,6 +431,7 @@ async function afficherRemorque(racine, mois) {
 }
 
 const ROUTES = [
+  { motif: /^#\/dates$/, afficher: (racine) => afficherDates(racine) },
   { motif: /^#\/remorque(?:\/(\d{4}-\d{2}))?$/, afficher: (racine, m) => afficherRemorque(racine, m[1]) },
   { motif: /^#\/admin\/recurrences\/(.+)$/, afficher: (racine, m) => afficherAdmin(racine, 'recurrences', { regleEditee: decodeURIComponent(m[1]) }) },
   { motif: /^#\/admin\/rappels\/(.+)$/, afficher: (racine, m) => afficherAdmin(racine, 'rappels', { rappelEdite: decodeURIComponent(m[1]) }) },

@@ -1,6 +1,6 @@
 // Service worker de l'appli : portée limitée à /sorties/. Met en cache l'interface (stale-while-revalidate),
 // jamais les données : l'API, la météo et les tuiles de carte passent toujours par le réseau.
-const VERSION = 'sorties-vtt-v52'; // à garder égal à js/version.js
+const VERSION = 'sorties-vtt-v53'; // à garder égal à js/version.js
 const COQUILLE = [
   './',
   'index.html',
@@ -22,6 +22,7 @@ const COQUILLE = [
   'js/logique/departs.js',
   'js/logique/droits.js',
   'js/logique/gpx.js',
+  'js/logique/evenements.js',
   'js/logique/html.js',
   'js/logique/icones.js',
   'js/logique/liens.js',
@@ -40,6 +41,7 @@ const COQUILLE = [
   'js/ui/calendrier.js',
   'js/ui/calendrier-variantes.js',
   'js/ui/carte.js',
+  'js/ui/evenements.js',
   'js/ui/connexion.js',
   'js/ui/departs-formulaire.js',
   'js/ui/formulaire.js',

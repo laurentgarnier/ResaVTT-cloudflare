@@ -11,3 +11,7 @@ export const ICONE_REGLAGES = svg('icone-reglages', '<path d="M10.325 4.317c.426
 
 // Même remorque en petit, pour les titres et le bandeau.
 export const ICONE_REMORQUE_PETITE = svg('icone-remorque', ICONE_REMORQUE.slice(ICONE_REMORQUE.indexOf('>') + 1, -6), 22);
+
+// Calendrier marqué d'un jour (d'après Tabler Icons « calendar-event », licence MIT) : dates à retenir.
+export const ICONE_DATES = svg('icone-dates', '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/><rect x="8" y="15" width="2" height="2"/>');
+export const ICONE_DATES_PETITE = svg('icone-dates', ICONE_DATES.slice(ICONE_DATES.indexOf('>') + 1, -6), 20);

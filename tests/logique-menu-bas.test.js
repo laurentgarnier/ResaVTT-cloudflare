@@ -47,3 +47,11 @@ test('menu : Remorque (remorque porte-VTT) et Admin (engrenage) aussi dessinés 
   assert.doesNotMatch(html, /🚵|🚚|⚙/);
   assert.match(html, /class="pastille-attente">2</);
 });
+
+test('dates à retenir ouvertes : entrée Dates juste après Sorties', () => {
+  const m = entreesMenuBas(cal({ est_admin: true, remorque: { active: true }, dates: { active: true } }));
+  assert.deepEqual(m.entrees.map((e) => [e.id, e.href, e.libelle]).slice(0, 2), [['sorties', '#/', 'Sorties'], ['dates', '#/dates', 'Dates']]);
+  assert.deepEqual(entreesMenuBas(cal({ dates: { active: false } })).entrees.map((e) => e.id), ['sorties']);
+  assert.equal(entreeActive('#/dates'), 'dates');
+  assert.equal(entreeActive('#/admin/dates'), 'admin');
+});
