@@ -616,3 +616,9 @@ dialog.image-grande .fermer { position: absolute; top: 8px; right: 8px; width: 3
 .apercu-image { width: 72px; height: 72px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); flex: none; }
 .apercu-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .apercu-image[hidden] { display: none; }
+
+/* Conseil d'administration : carte au liseré vert du club, ordre du jour, responsables WhatsApp. */
+.evenement.evenement-ca { border-left: 4px solid var(--vert, #2e7d32); }
+.evenement-ca .ordre-du-jour { margin-top: 6px; }
+.choix-responsables { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 8px; }
+.avertissement { color: #9a5b00; font-size: 0.9em; margin: 2px 0; }

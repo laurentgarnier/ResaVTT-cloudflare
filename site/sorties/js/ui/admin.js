@@ -1,6 +1,7 @@
 // Page d'administration : code par email, récurrences, fermetures, rappels, paramètres, messages et envois.
 import { renderStatsRemorque } from './remorque.js';
 import { renderAdminDates } from './evenements.js';
+import { renderAdminCA } from './ca.js';
 import { echapper } from '../logique/html.js';
 import { renderAdherents } from './adherents.js';
 import { renderBlocDeparts, brancherBlocDeparts, lireBlocDeparts } from './departs-formulaire.js';
@@ -10,7 +11,7 @@ import { aujourdhuiLocal } from '../logique/dates.js';
 import { MODELES_DEFAUT, REPERES, SENS_REPERES } from '../logique/modeles.js';
 
 const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
-const ONGLETS_ADMIN = [['parametres', 'Paramètres'], ['recurrences', 'Récurrences'], ['rappels', 'Rappels'], ['messages', 'Messages'], ['fermetures', 'Fermetures'], ['remorque', 'Remorque'], ['dates', 'Dates'], ['stats', 'Statistiques'], ['adherents', 'Adhérents']];
+const ONGLETS_ADMIN = [['parametres', 'Paramètres'], ['recurrences', 'Récurrences'], ['rappels', 'Rappels'], ['messages', 'Messages'], ['fermetures', 'Fermetures'], ['remorque', 'Remorque'], ['dates', 'Dates'], ['ca', 'CA'], ['stats', 'Statistiques'], ['adherents', 'Adhérents']];
 // Textes de l'onglet Messages : libellé et liste de repères (REPERES) de chacun.
 const LIBELLES_MODELES = {
   partage_whatsapp: ["Nouvelle sortie : message WhatsApp de l'adhérent", 'partage_whatsapp'],
@@ -345,7 +346,7 @@ export function renderAdmin(d, onglet, options = {}) {
   const { regleEditee, rappelEdite } = options;
   if (onglet === 'recurrences' && regleEditee) return `<section class="admin">${ecranRegle(d, regleEditee)}</section>`;
   if (onglet === 'rappels' && rappelEdite) return `<section class="admin">${ecranRappel(d, rappelEdite)}</section>`;
-  const contenu = { recurrences: () => ongletRecurrences(d), fermetures: () => ongletFermetures(d), remorque: () => ongletRemorque(d), rappels: () => ongletRappels(d), parametres: () => ongletParametres(d), messages: () => ongletMessages(d), stats: () => ongletStats(d) + renderStatsRemorque(d.remorque), adherents: () => renderAdherents(d, options), dates: () => renderAdminDates(d, options) }[onglet] || (() => ongletParametres(d));
+  const contenu = { recurrences: () => ongletRecurrences(d), fermetures: () => ongletFermetures(d), remorque: () => ongletRemorque(d), rappels: () => ongletRappels(d), parametres: () => ongletParametres(d), messages: () => ongletMessages(d), stats: () => ongletStats(d) + renderStatsRemorque(d.remorque), adherents: () => renderAdherents(d, options), dates: () => renderAdminDates(d, options), ca: () => renderAdminCA(d, options) }[onglet] || (() => ongletParametres(d));
   return `<section class="admin">
     <a class="retour" href="#/">‹ Calendrier</a>
     <h1 style="font-size:20px;margin:0">⚙ Administration</h1>

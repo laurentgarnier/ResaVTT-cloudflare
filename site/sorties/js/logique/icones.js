@@ -14,4 +14,7 @@ export const ICONE_REMORQUE_PETITE = svg('icone-remorque', ICONE_REMORQUE.slice(
 
 // Calendrier marqué d'un jour (d'après Tabler Icons « calendar-event », licence MIT) : dates à retenir.
 export const ICONE_DATES = svg('icone-dates', '<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M16 3v4M8 3v4M4 11h16"/><rect x="8" y="15" width="2" height="2"/>');
+// Trois personnes autour d'une table : réunions du CA.
+export const ICONE_CA = svg('icone-ca', '<circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="9" r="2"/><circle cx="19" cy="9" r="2"/><path d="M2 20v-3a3 3 0 0 1 3-3M22 20v-3a3 3 0 0 0-3-3M8 15v-2a4 4 0 0 1 8 0v2M3 20h18"/>');
+export const ICONE_CA_PETITE = svg('icone-ca', ICONE_CA.slice(ICONE_CA.indexOf('>') + 1, -6), 20);
 export const ICONE_DATES_PETITE = svg('icone-dates', ICONE_DATES.slice(ICONE_DATES.indexOf('>') + 1, -6), 20);

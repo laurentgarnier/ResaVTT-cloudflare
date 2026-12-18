@@ -10,7 +10,7 @@ import { lienWhatsApp } from './logique/modeles.js';
 import { surveillerMisesAJour } from './maj-appli.js';
 import { lireAffichage, enregistrerAffichage, renderSelecteurAffichage, choixAffichage, THEMES } from './ui/affichage.js';
 import { renderMenuBas, renderProfil, renderBlocAffichage } from './ui/profil.js';
-import { ICONE_REMORQUE_PETITE, ICONE_DATES_PETITE } from './logique/icones.js';
+import { ICONE_REMORQUE_PETITE, ICONE_DATES_PETITE, ICONE_CA_PETITE } from './logique/icones.js';
 import { renderSortie, brancherSortie, arreterDiscussion } from './ui/sortie.js';
 import { chargerMeteo, meteoParDate, heuresDuJour } from './ui/meteo-vue.js';
 import { valeursParDefaut, sortiesMemeCreneau, renderFormulaire, brancherFormulaire, renderPersonnes, brancherPersonnes } from './ui/formulaire.js';
@@ -19,6 +19,7 @@ import { renderAdmin, renderCode, brancherAdmin, brancherCode } from './ui/admin
 import { brancherAdherents } from './ui/adherents.js';
 import { renderRemorque, brancherRemorque } from './ui/remorque.js';
 import { renderDates, brancherDates, brancherAdminDates } from './ui/evenements.js';
+import { renderCA, brancherAdminCA } from './ui/ca.js';
 import { renderEncartInstallation, plateformeDepuis } from './ui/installation.js';
 import { reaffichageAutomatiquePermis, destinationApresConnexion, doitRelireCalendrier, calendrierAChange, INTERVALLE_CALENDRIER_MS, destinationLienCourt, vueDuCalendrier } from './ui/navigation.js';
 import { creerAttente } from './ui/attente.js';
@@ -90,7 +91,7 @@ const attente = creerAttente();
 
 // Ces écritures demandent le calendrier à jour dans leur réponse : pas de second aller-retour pour réafficher.
 const ECRITURES = ['connexion', 'inscription', 'sortie_creer', 'sortie_modifier', 'sortie_horaire', 'sortie_annuler', 'trace_ajouter',
-  'trace_supprimer', 'personnes_enregistrer', 'admin_code_verifier', 'admin_enregistrer',
+  'trace_supprimer', 'personnes_enregistrer', 'admin_code_verifier', 'admin_enregistrer', 'admin_ca_reglages',
   'remorque_demander', 'remorque_annuler', 'remorque_valider', 'remorque_refuser', 'remorque_bloquer', 'remorque_debloquer'];
 // Appels de fond (rafraîchissement de la discussion) : pas d'indicateur d'attente.
 const SILENCIEUSES = ['discussion_lire'];
@@ -173,6 +174,7 @@ function afficherBarre() {
     ${cal ? `<span class="chip optionnel">Connecté : ${echapper(cal.moi.nom)}</span>
       <a class="chip" href="#/personnes">👪 Personnes</a>
       ${cal.dates && cal.dates.active ? `<a class="chip chip-dates" href="#/dates">${ICONE_DATES_PETITE}<span class="optionnel"> Dates</span></a>` : ''}
+      ${cal.ca && cal.ca.menu ? `<a class="chip chip-dates" href="#/ca">${ICONE_CA_PETITE}<span class="optionnel"> CA</span></a>` : ''}
       ${boutonRemorque(cal.remorque)}
       ${cal.est_admin ? '<a class="chip" href="#/admin">⚙ Admin</a>' : ''}
       <a class="chip optionnel" href="#/deconnexion">Déconnexion</a>` : ''}`;
@@ -386,6 +388,20 @@ async function afficherAdmin(racine, onglet, initiales = {}) {
     await afficherDatesAdmin();
     return;
   }
+  if (onglet === 'ca') {
+    let options = { edition: null };
+    // Chaque réaffichage repart d'un élément neuf pour ne pas cumuler les écouteurs.
+    const afficherCAAdmin = async () => {
+      const d = await actions.appeler('admin_ca_lire');
+      const neuf = racine.cloneNode(false);
+      racine.replaceWith(neuf);
+      racine = neuf;
+      racine.innerHTML = renderAdmin(d, 'ca', options);
+      brancherAdminCA(racine, actions, d, (o) => { options = { ...options, ...o }; afficherCAAdmin().catch((e) => toast(e.message)); });
+    };
+    await afficherCAAdmin();
+    return;
+  }
   if (onglet === 'stats') {
     const [stats, remorque] = await Promise.all([
       actions.appeler('admin_stats', { annee: initiales.annee }),
@@ -422,6 +438,15 @@ async function afficherDates(racine) {
   brancherDates(racine, d);
 }
 
+async function afficherCA(racine) {
+  if (!etat.cal.ca || !etat.cal.ca.membre) {
+    racine.innerHTML = '<p class="mut">Page réservée aux membres du CA.</p><a class="btn o" href="#/">Retour au calendrier</a>';
+    return;
+  }
+  const d = await actions.appeler('ca_lire');
+  racine.innerHTML = renderCA(d);
+}
+
 async function afficherRemorque(racine, mois) {
   if (!etat.cal.remorque || !etat.cal.remorque.active) {
     racine.innerHTML = '<p class="mut">La réservation de la remorque n’est pas ouverte.</p><a class="btn o" href="#/">Retour au calendrier</a>';
@@ -446,11 +471,12 @@ async function afficherRemorque(racine, mois) {
 
 const ROUTES = [
   { motif: /^#\/dates$/, afficher: (racine) => afficherDates(racine) },
+  { motif: /^#\/ca$/, afficher: (racine) => afficherCA(racine) },
   { motif: /^#\/remorque(?:\/(\d{4}-\d{2}))?$/, afficher: (racine, m) => afficherRemorque(racine, m[1]) },
   { motif: /^#\/admin\/recurrences\/(.+)$/, afficher: (racine, m) => afficherAdmin(racine, 'recurrences', { regleEditee: decodeURIComponent(m[1]) }) },
   { motif: /^#\/admin\/rappels\/(.+)$/, afficher: (racine, m) => afficherAdmin(racine, 'rappels', { rappelEdite: decodeURIComponent(m[1]) }) },
   { motif: /^#\/admin\/stats(?:\/(\d{4}))?$/, afficher: (racine, m) => afficherAdmin(racine, 'stats', { annee: m[1] ? Number(m[1]) : undefined }) },
-  { motif: /^#\/admin(?:\/(recurrences|fermetures|rappels|parametres|messages|remorque|adherents|dates))?$/, afficher: (racine, m) => afficherAdmin(racine, m[1] || 'parametres') },
+  { motif: /^#\/admin(?:\/(recurrences|fermetures|rappels|parametres|messages|remorque|adherents|dates|ca))?$/, afficher: (racine, m) => afficherAdmin(racine, m[1] || 'parametres') },
   { motif: /^#\/creer\/(\d{4}-\d{2}-\d{2})$/, afficher: (racine, m) => afficherCreation(racine, m[1]) },
   { motif: /^#\/modifier\/(.+)$/, afficher: (racine, m) => afficherModification(racine, decodeURIComponent(m[1])) },
   { motif: /^#\/personnes$/, afficher: (racine) => afficherPersonnes(racine) },

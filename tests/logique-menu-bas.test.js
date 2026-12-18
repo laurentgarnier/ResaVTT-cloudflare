@@ -55,3 +55,12 @@ test('dates à retenir ouvertes : entrée Dates juste après Sorties', () => {
   assert.equal(entreeActive('#/dates'), 'dates');
   assert.equal(entreeActive('#/admin/dates'), 'admin');
 });
+
+test('membre du CA : entrée CA après Dates (et avant Remorque) ; masquée si le menu CA est fermé', () => {
+  const m = entreesMenuBas(cal({ est_admin: true, remorque: { active: true }, dates: { active: true }, ca: { membre: true, menu: true } }));
+  assert.deepEqual(m.entrees.map((e) => e.id), ['sorties', 'dates', 'ca', 'remorque', 'admin']);
+  assert.deepEqual(m.entrees[2].href, '#/ca');
+  assert.deepEqual(entreesMenuBas(cal({ ca: { membre: true, menu: false } })).entrees.map((e) => e.id), ['sorties']);
+  assert.equal(entreeActive('#/ca'), 'ca');
+  assert.equal(entreeActive('#/admin/ca'), 'admin');
+});

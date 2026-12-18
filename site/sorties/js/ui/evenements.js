@@ -15,7 +15,7 @@ function carte(e, aujourdhui) {
   const vignette = e.image
     ? `<button type="button" class="vignette" data-image="${echapper(e.id)}" aria-label="Agrandir l'image : ${echapper(e.titre)}"><img src="${echapper(e.image)}" alt="" loading="lazy"></button>`
     : '';
-  return `<article class="evenement">
+  return `<article class="evenement${e.ca ? ' evenement-ca' : ''}">
     <h3 class="evenement-titre">${echapper(e.titre)}</h3>
     <div class="evenement-corps">
       ${renderFeuille(e.date, e.date_fin)}
