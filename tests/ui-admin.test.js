@@ -74,10 +74,10 @@ test('onglet Paramètres : envoi des mails par Google ou Brevo, avec l\'adresse 
   assert.match(html, /name="mail_expediteur" value="club@example\.org"/);
 });
 
-test("onglets de l'administration dans l'ordre : Paramètres, Récurrences, Rappels, Messages, Fermetures, Remorque, Statistiques, Adhérents", () => {
+test("onglets de l'administration dans l'ordre : Paramètres, Récurrences, Rappels, Messages, Fermetures, Remorque, Dates, Statistiques, Adhérents", () => {
   const menu = renderAdmin(donneesAdmin(), 'parametres').match(/<nav class="menu-admin">(.*?)<\/nav>/s)[1];
   const titres = [...menu.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]);
-  assert.deepEqual(titres, ['Paramètres', 'Récurrences', 'Rappels', 'Messages', 'Fermetures', 'Remorque', 'Statistiques', 'Adhérents']);
+  assert.deepEqual(titres, ['Paramètres', 'Récurrences', 'Rappels', 'Messages', 'Fermetures', 'Remorque', 'Dates', 'Statistiques', 'Adhérents']);
 });
 
 test('onglet messages : chaque texte a son propre cadre, titré et relié à sa zone de saisie', () => {

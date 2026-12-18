@@ -30,7 +30,7 @@ export function actionEvenementsLire(ctx) {
 export function actionAdminEvenementsLire(ctx, u) {
   exigerAdminVerifie(u);
   const evenements = ctx.depot.lire('Evenements').sort(parDateEv).map((e) => ({ ...vueEv(ctx, e), a_image: Boolean(e.image_id) }));
-  return { aujourdhui: aujourdhuiLocal(ctx.services.maintenant()), evenements };
+  return { aujourdhui: aujourdhuiLocal(ctx.services.maintenant()), active: datesActives(ctx), evenements };
 }
 
 // image : absente = gardée ; '' = retirée ; data URL = remplacée.

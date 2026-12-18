@@ -18,7 +18,7 @@ import { creneau as creneauDe } from './logique/dates.js';
 import { renderAdmin, renderCode, brancherAdmin, brancherCode } from './ui/admin.js';
 import { brancherAdherents } from './ui/adherents.js';
 import { renderRemorque, brancherRemorque } from './ui/remorque.js';
-import { renderDates, brancherDates } from './ui/evenements.js';
+import { renderDates, brancherDates, brancherAdminDates } from './ui/evenements.js';
 import { renderEncartInstallation, plateformeDepuis } from './ui/installation.js';
 import { reaffichageAutomatiquePermis, destinationApresConnexion, doitRelireCalendrier, calendrierAChange, INTERVALLE_CALENDRIER_MS, destinationLienCourt, vueDuCalendrier } from './ui/navigation.js';
 import { creerAttente } from './ui/attente.js';
@@ -372,6 +372,20 @@ async function afficherAdmin(racine, onglet, initiales = {}) {
     await afficherListe();
     return;
   }
+  if (onglet === 'dates') {
+    let options = { edition: null };
+    // Chaque réaffichage repart d'un élément neuf pour ne pas cumuler les écouteurs.
+    const afficherDatesAdmin = async () => {
+      const d = await actions.appeler('admin_evenements_lire');
+      const neuf = racine.cloneNode(false);
+      racine.replaceWith(neuf);
+      racine = neuf;
+      racine.innerHTML = renderAdmin(d, 'dates', options);
+      brancherAdminDates(racine, actions, d, (o) => { options = { ...options, ...o }; afficherDatesAdmin().catch((e) => toast(e.message)); });
+    };
+    await afficherDatesAdmin();
+    return;
+  }
   if (onglet === 'stats') {
     const [stats, remorque] = await Promise.all([
       actions.appeler('admin_stats', { annee: initiales.annee }),
@@ -436,7 +450,7 @@ const ROUTES = [
   { motif: /^#\/admin\/recurrences\/(.+)$/, afficher: (racine, m) => afficherAdmin(racine, 'recurrences', { regleEditee: decodeURIComponent(m[1]) }) },
   { motif: /^#\/admin\/rappels\/(.+)$/, afficher: (racine, m) => afficherAdmin(racine, 'rappels', { rappelEdite: decodeURIComponent(m[1]) }) },
   { motif: /^#\/admin\/stats(?:\/(\d{4}))?$/, afficher: (racine, m) => afficherAdmin(racine, 'stats', { annee: m[1] ? Number(m[1]) : undefined }) },
-  { motif: /^#\/admin(?:\/(recurrences|fermetures|rappels|parametres|messages|remorque|adherents))?$/, afficher: (racine, m) => afficherAdmin(racine, m[1] || 'parametres') },
+  { motif: /^#\/admin(?:\/(recurrences|fermetures|rappels|parametres|messages|remorque|adherents|dates))?$/, afficher: (racine, m) => afficherAdmin(racine, m[1] || 'parametres') },
   { motif: /^#\/creer\/(\d{4}-\d{2}-\d{2})$/, afficher: (racine, m) => afficherCreation(racine, m[1]) },
   { motif: /^#\/modifier\/(.+)$/, afficher: (racine, m) => afficherModification(racine, decodeURIComponent(m[1])) },
   { motif: /^#\/personnes$/, afficher: (racine) => afficherPersonnes(racine) },

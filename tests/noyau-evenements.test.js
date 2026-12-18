@@ -99,6 +99,7 @@ test('lecture admin : tous les évènements, passés compris, avec a_image', () 
   assert.equal(r.ok, true, JSON.stringify(r));
   assert.deepEqual(r.data.evenements.map((e) => [e.titre, e.a_image]), [['Passé', false], ['Futur', true]]);
   assert.equal(r.data.evenements[1].image, IMAGE);
+  assert.equal(r.data.active, true);
 });
 
 test('suppression : ligne et image supprimées ; évènement inconnu signalé', () => {
