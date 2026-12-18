@@ -22,6 +22,7 @@ export const ONGLETS = {
   Bilan: ['sortie_id', 'date', 'heure', 'statut', 'participants'],
   Adherents: ['telephone', 'nom', 'prenom', 'nom_famille', 'email', 'actif', 'admin', 'admin_remorque'], // Cloudflare autonome : la liste des adhérents
   Remorque: ['id', 'debut', 'fin', 'statut', 'motif', 'commentaire', 'demandeur_tel', 'demandeur_nom', 'traite_par', 'traite_le', 'cree_le'],
+  Evenements: ['id', 'titre', 'date', 'date_fin', 'texte', 'image_id', 'cree_par', 'modifie_le'], // dates à retenir (annonces)
 };
 
 export const ENTETES_ADHERENTS = ['nom', 'telephone', 'email', 'actif', 'admin'];
@@ -41,6 +42,7 @@ export const PARAMETRES_DEFAUT = {
   url_appli: '',
   contact_rgpd: '',
   remorque_active: 'non', // « oui » : bouton Remorque dans le bandeau
+  dates_active: 'non', // « oui » : page « Dates à retenir » (menu du bas et bandeau)
   mail_fournisseur: 'google', // envoi des mails : « google » (passerelle Apps Script) ou « brevo »
   mail_expediteur: '', // adresse d'expédition validée chez Brevo
 };

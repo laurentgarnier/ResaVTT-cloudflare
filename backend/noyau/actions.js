@@ -5,6 +5,7 @@ import { actionAdminCodeDemander, actionAdminCodeVerifier, actionAdminLire, acti
 import { actionAdminStats } from './statistiques.js';
 import { actionAdherentsLire, actionAdherentEnregistrer, actionAdherentSupprimer } from './actions-adherents.js';
 import { actionRemorqueLire, actionRemorqueDemander, actionRemorqueAnnuler, actionRemorqueValider, actionRemorqueRefuser, actionRemorqueBloquer, actionRemorqueDebloquer, actionRemorqueStats } from './actions-remorque.js';
+import { actionEvenementsLire, actionAdminEvenementsLire, actionAdminEvenementEnregistrer, actionAdminEvenementSupprimer } from './actions-evenements.js';
 import { actionSortieCreer, actionSortieModifier, actionSortieHoraire, actionSortieAnnuler, actionDiscussionLire, actionDiscussionEcrire, actionDiscussionSupprimer, actionTraceAjouter, actionTraceLire, actionTraceSupprimer } from './actions-sorties.js';
 
 // Construite à l'appel (et non au chargement) : Apps Script ne garantit pas l'ordre de chargement des fichiers.
@@ -43,6 +44,10 @@ function tableActions() {
     remorque_bloquer: actionRemorqueBloquer,
     remorque_debloquer: actionRemorqueDebloquer,
     remorque_stats: actionRemorqueStats,
+    evenements_lire: actionEvenementsLire,
+    admin_evenements_lire: actionAdminEvenementsLire,
+    admin_evenement_enregistrer: actionAdminEvenementEnregistrer,
+    admin_evenement_supprimer: actionAdminEvenementSupprimer,
   };
 }
 
