@@ -3,6 +3,7 @@
 import { aujourdhuiLocal } from '../../site/sorties/js/logique/dates.js';
 import { lireCleValeur, erreurMetier, PARAMETRES_DEFAUT } from './schema.js';
 import { exigerAdminVerifie } from './actions-admin.js';
+import { evenementsCA } from './actions-ca.js';
 
 const DATE_EV = /^\d{4}-\d{2}-\d{2}$/;
 const IMAGE_EV = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
@@ -28,7 +29,8 @@ const vueEv = (ctx, e) => ({ id: e.id, titre: e.titre, date: e.date, date_fin: e
 export function actionEvenementsLire(ctx) {
   if (!datesActives(ctx)) throw erreurMetier('dates_fermees', "Les dates à retenir ne sont pas ouvertes.");
   const aujourdhui = aujourdhuiLocal(ctx.services.maintenant());
-  const evenements = ctx.depot.lire('Evenements').filter((e) => finEv(e) >= aujourdhui).sort(parDateEv).map((e) => vueEv(ctx, e));
+  const evenements = ctx.depot.lire('Evenements').filter((e) => finEv(e) >= aujourdhui).map((e) => vueEv(ctx, e))
+    .concat(evenementsCA(ctx)).sort(parDateEv);
   return { aujourdhui, evenements };
 }
 

@@ -22,6 +22,7 @@ export const ONGLETS = {
   Bilan: ['sortie_id', 'date', 'heure', 'statut', 'participants'],
   Adherents: ['telephone', 'nom', 'prenom', 'nom_famille', 'email', 'actif', 'admin', 'admin_remorque', 'membre_ca'], // Cloudflare autonome : la liste des adhérents
   Remorque: ['id', 'debut', 'fin', 'statut', 'motif', 'commentaire', 'demandeur_tel', 'demandeur_nom', 'traite_par', 'traite_le', 'cree_le'],
+  ReunionsCA: ['id', 'date', 'heure', 'lieu', 'ordre_du_jour', 'modifie_le'], // réunions du conseil d'administration
   Evenements: ['id', 'titre', 'date', 'date_fin', 'texte', 'image_id', 'cree_par', 'modifie_le'], // dates à retenir (annonces)
 };
 
@@ -43,6 +44,15 @@ export const PARAMETRES_DEFAUT = {
   contact_rgpd: '',
   remorque_active: 'non', // « oui » : bouton Remorque dans le bandeau
   dates_active: 'non', // « oui » : page « Dates à retenir » (menu du bas et bandeau)
+  ca_dans_dates: 'non', // « oui » : les CA apparaissent dans « Dates à retenir » (le menu CA disparaît si la page est ouverte)
+  ca_rappel_actif: 'non', // rappel par mail, individuel, aux membres du CA
+  ca_rappel_jours: '3',
+  ca_rappel_heure: '18:00',
+  ca_rappel_objet: 'Prochain CA : {{date}}',
+  ca_rappel_texte: "Bonjour,\n\nLe prochain conseil d'administration aura lieu {{date}} à {{heure}}, {{lieu}}.\n\nOrdre du jour :\n{{ordre_du_jour}}\n\n{{lien}}",
+  ca_whatsapp_actif: 'non', // message à publier sur le groupe WhatsApp du CA, envoyé par mail aux responsables
+  ca_whatsapp_responsables: '', // téléphones des responsables, séparés par des virgules
+  ca_whatsapp_texte: "📅 Prochain CA {{date}} à {{heure}}, {{lieu}}. L'ordre du jour est dans vos mails.",
   mail_fournisseur: 'google', // envoi des mails : « google » (passerelle Apps Script) ou « brevo »
   mail_expediteur: '', // adresse d'expédition validée chez Brevo
 };

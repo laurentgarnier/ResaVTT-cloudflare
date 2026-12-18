@@ -10,6 +10,7 @@ import { departsDe, departInscription } from '../../site/sorties/js/logique/depa
 import { retirerTracesSansInscrit } from './actions-sorties.js';
 import { etatRemorque } from './actions-remorque.js';
 import { datesActives } from './actions-evenements.js';
+import { etatCA } from './actions-ca.js';
 
 export function horodatage(ctx) {
   return ctx.services.maintenant().toISOString();
@@ -135,6 +136,7 @@ export function actionCalendrier(ctx, u) {
     admin_verifie: u.admin_verifie,
     remorque: etatRemorque(ctx, u),
     dates: { active: datesActives(ctx) },
+    ca: etatCA(ctx, u),
     moi: { telephone: u.telephone, nom: u.nom },
     personnes: personnesDuCompte(ctx, u).map((p) => ({ id: p.id, nom_affiche: p.nom_affiche })),
     parametres: {

@@ -5,6 +5,7 @@ import { actionAdminCodeDemander, actionAdminCodeVerifier, actionAdminLire, acti
 import { actionAdminStats } from './statistiques.js';
 import { actionAdherentsLire, actionAdherentEnregistrer, actionAdherentSupprimer } from './actions-adherents.js';
 import { actionRemorqueLire, actionRemorqueDemander, actionRemorqueAnnuler, actionRemorqueValider, actionRemorqueRefuser, actionRemorqueBloquer, actionRemorqueDebloquer, actionRemorqueStats } from './actions-remorque.js';
+import { actionCALire, actionAdminCALire, actionAdminCAEnregistrer, actionAdminCASupprimer, actionAdminCAReglages, actionAdminCAEnvoyerMaintenant } from './actions-ca.js';
 import { actionEvenementsLire, actionAdminEvenementsLire, actionAdminEvenementEnregistrer, actionAdminEvenementSupprimer } from './actions-evenements.js';
 import { actionSortieCreer, actionSortieModifier, actionSortieHoraire, actionSortieAnnuler, actionDiscussionLire, actionDiscussionEcrire, actionDiscussionSupprimer, actionTraceAjouter, actionTraceLire, actionTraceSupprimer } from './actions-sorties.js';
 
@@ -48,6 +49,12 @@ function tableActions() {
     admin_evenements_lire: actionAdminEvenementsLire,
     admin_evenement_enregistrer: actionAdminEvenementEnregistrer,
     admin_evenement_supprimer: actionAdminEvenementSupprimer,
+    ca_lire: actionCALire,
+    admin_ca_lire: actionAdminCALire,
+    admin_ca_enregistrer: actionAdminCAEnregistrer,
+    admin_ca_supprimer: actionAdminCASupprimer,
+    admin_ca_reglages: actionAdminCAReglages,
+    admin_ca_envoyer_maintenant: actionAdminCAEnvoyerMaintenant,
   };
 }
 

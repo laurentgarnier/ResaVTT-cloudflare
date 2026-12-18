@@ -5,6 +5,7 @@ import { estVrai, lireCleValeur, PARAMETRES_DEFAUT } from './schema.js';
 import { completerRecurrences, horodatage } from './actions-adherent.js';
 import { courrierListe, courrierWhatsApp } from './courriers.js';
 import { migrerRappels, rappelsDuTic } from './rappels.js';
+import { rappelsCADuTic } from './actions-ca.js';
 import { archiverSorties } from './statistiques.js';
 import { anonymiserRemorque } from './actions-remorque.js';
 import { responsablesWhatsApp, adressesDe } from './responsables.js';
@@ -175,5 +176,6 @@ export function ticNoyau(ctx) {
   notifierAnnulations(ctx, aujourdhui);
   migrerRappels(ctx, PARAMETRES_DEFAUT);
   rappelsDuTic(ctx, maintenant);
+  rappelsCADuTic(ctx, maintenant);
   purgeDue(ctx, maintenant, aujourdhui);
 }
