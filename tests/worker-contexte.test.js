@@ -106,3 +106,20 @@ test('rappel avec la météo : un seul mail par destinataire (pas un premier san
   assert.equal(env.passerelle.mails.length, 2, env.passerelle.mails.map((m) => m.subject).join(' | '));
   assert.doesNotMatch(env.passerelle.mails[0].body, /Météo (pas encore )?indisponible|pas encore disponible/);
 });
+
+test('dates à retenir : l\'image va dans KV et revient avec l\'évènement ; remplacée, l\'ancienne est effacée de KV', async () => {
+  const env = await creerEnvFactice();
+  const jeton = await adminVerifie(env);
+  const IMG = 'data:image/jpeg;base64,/9j/AAAA';
+  assert.equal((await appel(env, { action: 'admin_enregistrer', jeton, parametres: { dates_active: 'oui' } })).ok, true);
+  const r = await appel(env, { action: 'admin_evenement_enregistrer', jeton, evenement: { titre: 'Evian', date: '2027-05-15', image: IMG } });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  const ligne = (await chargerTables(env.DB, ['Evenements'])).Evenements[0];
+  assert.match(ligne.image_id, /^kv:/);
+  assert.equal(env.TRACES.m.get(ligne.image_id), IMG);
+  const lu = await appel(env, { action: 'evenements_lire', jeton });
+  assert.equal(lu.data.evenements[0].image, IMG);
+  await appel(env, { action: 'admin_evenement_enregistrer', jeton, evenement: { id: r.data.id, titre: 'Evian', date: '2027-05-15', image: 'data:image/png;base64,iVBOR' } });
+  assert.equal(env.TRACES.m.has(ligne.image_id), false);
+  assert.equal((await appel(env, { action: 'evenements_lire', jeton })).data.evenements[0].image, 'data:image/png;base64,iVBOR');
+});

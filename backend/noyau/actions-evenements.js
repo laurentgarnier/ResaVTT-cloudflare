@@ -17,7 +17,12 @@ const dateValideEv = (d) => DATE_EV.test(d) && new Date(`${d}T12:00:00Z`).toISOS
 const texteEv = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
 const finEv = (e) => e.date_fin || e.date;
 const parDateEv = (a, b) => String(a.date).localeCompare(String(b.date)) || String(a.titre).localeCompare(String(b.titre));
-const imageEv = (ctx, e) => (e.image_id ? ctx.services.fichiers.lire(e.image_id) || '' : '');
+// Image absente du stockage : l'évènement s'affiche sans elle. (Sur Cloudflare, un fichier pas encore lu est noté
+// comme besoin avant l'exception : la passe suivante le relit, l'attraper ici ne le perd pas.)
+function imageEv(ctx, e) {
+  if (!e.image_id) return '';
+  try { return ctx.services.fichiers.lire(e.image_id) || ''; } catch (err) { return ''; }
+}
 const vueEv = (ctx, e) => ({ id: e.id, titre: e.titre, date: e.date, date_fin: e.date_fin || '', texte: e.texte || '', image: imageEv(ctx, e) });
 
 export function actionEvenementsLire(ctx) {

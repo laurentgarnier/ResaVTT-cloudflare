@@ -117,3 +117,12 @@ test('la saisie reste possible option fermée (préparer avant d\'ouvrir)', () =
   const { enregistrer } = dates({ active: 'non' });
   assert.equal(enregistrer({ titre: 'A', date: '2027-01-01' }).ok, true);
 });
+
+test('image introuvable dans le stockage : l\'évènement s\'affiche sans image', () => {
+  const { t, enregistrer, lire } = dates();
+  enregistrer({ titre: 'Evian', date: '2027-05-15', image: IMAGE });
+  t.ctx.services.fichiers.lire = () => { throw new Error('Fichier de trace introuvable.'); };
+  const r = lire();
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.data.evenements[0].image, '');
+});
