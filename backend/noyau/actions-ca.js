@@ -56,11 +56,12 @@ const aVenirCA = (ctx) => {
 };
 const vueReunion = (r) => ({ id: r.id, date: r.date, heure: r.heure, lieu: r.lieu, ordre_du_jour: r.ordre_du_jour || '' });
 
-// Cartes « Conseil d'administration » de la page Dates à retenir (option cochée) : heure et lieu, sans l'ordre du jour.
-export function evenementsCA(ctx) {
+// Cartes « Conseil d'administration » de la page Dates à retenir (option cochée) : heure et lieu ;
+// l'ordre du jour seulement pour les membres du CA.
+export function evenementsCA(ctx, u) {
   if (!ouiCA(parametresCA(ctx).ca_dans_dates)) return [];
   return aVenirCA(ctx).map((r) => ({ id: `ca:${r.id}`, titre: "Conseil d'administration", date: r.date, date_fin: '',
-    texte: `${r.heure} · ${r.lieu}`, image: '', ca: true }));
+    texte: `${r.heure} · ${r.lieu}`, image: '', ca: true, ...(u && u.membre_ca ? { ordre_du_jour: r.ordre_du_jour || '' } : {}) }));
 }
 
 export function actionCALire(ctx, u) {

@@ -58,4 +58,7 @@ test('dates à retenir : une carte CA a son propre style, sans image', () => {
   const html = renderDates({ aujourdhui: '2026-12-18', evenements: [{ id: 'ca:r2', titre: "Conseil d'administration", date: '2027-01-12', date_fin: '', texte: '20:30 · Local', image: '', ca: true }] });
   assert.match(html, /class="evenement evenement-ca"/);
   assert.doesNotMatch(html, /vignette/);
+  assert.doesNotMatch(html, /Ordre du jour/);
+  const membre = renderDates({ aujourdhui: '2026-12-18', evenements: [{ id: 'ca:r2', titre: "Conseil d'administration", date: '2027-01-12', date_fin: '', texte: '20:30 · Local', image: '', ca: true, ordre_du_jour: '1. Bilan\n2. <b>' }] });
+  assert.match(membre, /Ordre du jour<\/span><br>1\. Bilan<br>2\. &lt;b&gt;/);
 });

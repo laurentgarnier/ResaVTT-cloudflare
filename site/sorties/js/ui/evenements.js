@@ -23,6 +23,7 @@ function carte(e, aujourdhui) {
         <span class="visuellement-cache">${echapper(`${f.haut} ${f.numero} ${f.bas}`)}</span>
         <span class="badge-echeance">${echapper(badgeEcheance(e.date, e.date_fin, aujourdhui))}</span>
         ${e.texte ? `<p>${texteAvecLignes(e.texte)}</p>` : ''}
+        ${e.ordre_du_jour ? `<p class="ordre-du-jour"><span class="meta">Ordre du jour</span><br>${texteAvecLignes(e.ordre_du_jour)}</p>` : ''}
       </div>
       ${vignette}
     </div>

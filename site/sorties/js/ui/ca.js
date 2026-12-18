@@ -45,7 +45,7 @@ function formulaireReunion(r) {
     </div>
     <label for="ca-lieu">Lieu</label><input id="ca-lieu" name="lieu" value="${echapper(r.lieu || '')}" maxlength="120" required>
     <label for="ca-odj">Ordre du jour (facultatif)</label><textarea id="ca-odj" name="ordre_du_jour" rows="5" maxlength="3000">${echapper(r.ordre_du_jour || '')}</textarea>
-    <p class="meta">Repris dans le rappel par mail ({{ordre_du_jour}}) et sur la page CA ; jamais dans les dates à retenir.</p>
+    <p class="meta">Repris dans le rappel par mail ({{ordre_du_jour}}) et sur la page CA ; dans les dates à retenir, seuls les membres du CA le voient.</p>
     <div class="actions">
       <button class="btn p" type="submit">Enregistrer</button>
       <button class="btn o" type="button" data-action="annuler-reunion">Annuler</button>
@@ -76,7 +76,7 @@ export function renderAdminCA(d, { edition = null } = {}) {
     <form class="bloc" id="form-ca-reglages">
       <h3>Affichage</h3>
       <label class="case"><input type="checkbox" ${coche('dans_dates', g.dans_dates)}> Afficher les CA dans les évènements club (page Dates à retenir)</label>
-      <p class="meta">Coché${d.dates_active ? '' : ' (et la page Dates ouverte)'} : le menu CA disparaît, les CA (date, heure, lieu) sont visibles de tous les adhérents, sans l'ordre du jour.</p>
+      <p class="meta">Coché${d.dates_active ? '' : ' (et la page Dates ouverte)'} : le menu CA disparaît, les CA (date, heure, lieu) sont visibles de tous les adhérents ; l'ordre du jour reste réservé aux membres du CA.</p>
       <p class="meta">Membres du CA (à cocher dans l'onglet Adhérents) : ${membres.length ? echapper(membres.map((m) => m.nom).join(', ')) : 'Aucun membre du CA.'}</p>
       ${sansMail.map((m) => `<p class="avertissement">${echapper(m.nom)} n'a pas d'adresse mail : pas de rappel.</p>`).join('')}
 

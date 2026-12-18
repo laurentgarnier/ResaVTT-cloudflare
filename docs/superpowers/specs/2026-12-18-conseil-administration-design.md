@@ -31,7 +31,7 @@ Les CA peuvent aussi être annoncés à tous dans « Dates à retenir ». Livrai
   « Conseil d'administration », heure et lieu, ordre du jour). Masqué pour tous quand `ca_dans_dates` est coché **et**
   la page Dates est ouverte (sinon les membres ne verraient plus les CA nulle part).
 - **Dans « Dates à retenir »** (option cochée) : chaque CA à venir devient une carte « Conseil d'administration » avec
-  heure et lieu, **sans l'ordre du jour**.
+  heure et lieu ; l'ordre du jour n'y figure **que pour les membres du CA** (demande du 18/12/2026).
 
 ## Approches écartées
 - Mail unique à la liste du club : refusé (rappel individuel voulu).

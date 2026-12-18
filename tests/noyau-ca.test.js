@@ -107,6 +107,13 @@ test('dates à retenir : les CA à venir y figurent sans l\'ordre du jour quand 
   assert.doesNotMatch(JSON.stringify(e), /Bilan/);
 });
 
+test('dates à retenir : les membres du CA, et eux seuls, y voient l\'ordre du jour', () => {
+  const { t, ben, autre, reunion } = ca({ dates_active: 'oui', ca_dans_dates: 'oui' });
+  reunion({});
+  assert.equal(t.appel('evenements_lire', { jeton: ben }).data.evenements[0].ordre_du_jour, '1. Bilan\n2. Soirée');
+  assert.equal('ordre_du_jour' in t.appel('evenements_lire', { jeton: autre }).data.evenements[0], false);
+});
+
 // ——— Rappels ———
 const RAPPEL = { ca_rappel_actif: 'oui', ca_rappel_jours: '3', ca_rappel_heure: '18:00' };
 

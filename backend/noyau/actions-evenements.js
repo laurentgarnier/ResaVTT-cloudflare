@@ -26,11 +26,11 @@ function imageEv(ctx, e) {
 }
 const vueEv = (ctx, e) => ({ id: e.id, titre: e.titre, date: e.date, date_fin: e.date_fin || '', texte: e.texte || '', image: imageEv(ctx, e) });
 
-export function actionEvenementsLire(ctx) {
+export function actionEvenementsLire(ctx, u) {
   if (!datesActives(ctx)) throw erreurMetier('dates_fermees', "Les dates à retenir ne sont pas ouvertes.");
   const aujourdhui = aujourdhuiLocal(ctx.services.maintenant());
   const evenements = ctx.depot.lire('Evenements').filter((e) => finEv(e) >= aujourdhui).map((e) => vueEv(ctx, e))
-    .concat(evenementsCA(ctx)).sort(parDateEv);
+    .concat(evenementsCA(ctx, u)).sort(parDateEv);
   return { aujourdhui, evenements };
 }
 
