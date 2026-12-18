@@ -21,7 +21,8 @@ const porteur = { nom: 'Porteur', telephone: '+33611111111', email: 'porteur@exa
 const donnees = creerDonneesDemo(aujourdhuiLocal(new Date()), porteur);
 // Appli autonome : les adhérents sont dans la table Adherents, gérée depuis l'onglet Adhérents de l'administration.
 const depotDev = creerDepotMemoire(donnees.tables);
-depotDev.ajouter('Adherents', donnees.adherents.map((a) => ({ telephone: a.telephone, nom: a.nom, email: a.email || '', actif: true, admin: a.admin === true || a.admin === 'TRUE', admin_remorque: false })));
+depotDev.ajouter('Adherents', donnees.adherents.map((a) => ({ telephone: a.telephone, nom: a.nom, email: a.email || '', actif: true, admin: a.admin === true || a.admin === 'TRUE', admin_remorque: false,
+  membre_ca: a.telephone === porteur.telephone || a.nom === 'Ben' })));
 const fichiers = new Map();
 const ctx = {
   depot: depotDev,

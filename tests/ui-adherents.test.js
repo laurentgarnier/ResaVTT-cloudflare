@@ -5,7 +5,7 @@ import { renderAdmin } from '../site/sorties/js/ui/admin.js';
 import { readFileSync } from 'node:fs';
 
 const LISTE = [
-  { telephone: '+33600000002', nom: 'Ben', email: 'ben@example.org', actif: true, admin: false, admin_remorque: true },
+  { telephone: '+33600000002', nom: 'Ben', email: 'ben@example.org', actif: true, admin: false, admin_remorque: true, membre_ca: true },
   { telephone: '+33611111111', nom: 'Laurent', email: '', actif: true, admin: true, admin_remorque: false },
   { telephone: '+33600000009', nom: 'Zoé <b>', email: 'zoe@example.org', actif: false, admin: false, admin_remorque: false },
 ];
@@ -19,7 +19,7 @@ test('tableau : pseudo, téléphone, email et les trois statuts ; ✎ et ✕ sur
   const html = renderAdherents({ adherents: LISTE });
   assert.equal((html.match(/<tr class="ligne-adherent/g) || []).length, 3);
   assert.match(html, /<tr class="ligne-adherent inactif" data-telephone="\+33600000009"/);
-  assert.match(html, /<th>Pseudo<\/th><th>Téléphone<\/th><th>Email<\/th><th>Actif<\/th><th>Admin appli<\/th><th>Admin remorque<\/th>/);
+  assert.match(html, /<th>Pseudo<\/th><th>Téléphone<\/th><th>Email<\/th><th>Actif<\/th><th>Admin appli<\/th><th>Admin remorque<\/th><th>CA<\/th>/);
   assert.match(html, /data-telephone="\+33600000002"[^>]*>[\s\S]*?Ben[\s\S]*?06 00 00 00 02[\s\S]*?ben@example\.org/);
   assert.match(html, /data-modifier="\+33611111111"/);
   assert.match(html, /data-supprimer="\+33600000009"/);
@@ -40,6 +40,7 @@ test('formulaire : vide pour un nouvel adhérent (actif coché) ; rempli pour un
   assert.match(modif, /name="nom" value="Ben"/);
   assert.match(modif, /name="telephone" type="tel" value="06 00 00 00 02"/);
   assert.match(modif, /<input type="checkbox" name="admin_remorque" checked>/);
+  assert.match(modif, /<input type="checkbox" name="membre_ca" checked> Membre du CA/);
   assert.match(modif, /<input type="checkbox" name="admin">/);
 });
 

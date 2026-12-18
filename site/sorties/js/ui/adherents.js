@@ -28,6 +28,7 @@ function formulaire(a) {
       ${coche('actif', 'Actif (peut se connecter)', nouveau ? true : a.actif)}
       ${coche('admin', "Administrateur de l'appli", a.admin)}
       ${coche('admin_remorque', 'Gestionnaire de la remorque', a.admin_remorque)}
+      ${coche('membre_ca', 'Membre du CA', a.membre_ca)}
     </div>
     <p class="meta">L'email sert aux codes d'accès des administrateurs et aux mails de la remorque.</p>
     <div class="actions"><button class="btn p" type="submit">Enregistrer</button><button class="btn o" type="button" data-action="annuler-adherent">Annuler</button></div>
@@ -41,7 +42,7 @@ export function renderAdherents(d, { edition = null } = {}) {
   const enCours = edition === null ? null : (liste.find((a) => a.telephone === edition) || {});
   const lignes = liste.map((a) => `<tr class="ligne-adherent${a.actif ? '' : ' inactif'}" data-telephone="${echapper(a.telephone)}" data-recherche="${echapper(`${a.nom} ${nomReel(a)} ${a.telephone} ${telephoneAffiche(a.telephone)} ${a.email}`.toLowerCase())}">
       <td><b>${echapper(a.nom)}</b>${nomReel(a) ? `<span class="nom-reel">${echapper(nomReel(a))}</span>` : ''}</td><td class="tel">${echapper(telephoneAffiche(a.telephone))}</td><td>${echapper(a.email || '')}</td>
-      <td>${marque(a.actif)}</td><td>${marque(a.admin)}</td><td>${marque(a.admin_remorque)}</td>
+      <td>${marque(a.actif)}</td><td>${marque(a.admin)}</td><td>${marque(a.admin_remorque)}</td><td>${marque(a.membre_ca)}</td>
       <td class="actions-ligne"><button type="button" data-modifier="${echapper(a.telephone)}" title="Modifier" aria-label="Modifier ${echapper(a.nom)}">✎</button><button type="button" class="retirer" data-supprimer="${echapper(a.telephone)}" data-nom="${echapper(a.nom)}" title="Supprimer" aria-label="Supprimer ${echapper(a.nom)}">✕</button></td>
     </tr>`).join('');
   return `${enCours ? formulaire(enCours) : ''}
@@ -51,7 +52,7 @@ export function renderAdherents(d, { edition = null } = {}) {
     </div>
     <p class="meta">${liste.length} adhérent${liste.length > 1 ? 's' : ''}, dont ${actifs} actif${actifs > 1 ? 's' : ''}.</p>
     <div class="tableau-adherents"><table>
-      <thead><tr><th>Pseudo</th><th>Téléphone</th><th>Email</th><th>Actif</th><th>Admin appli</th><th>Admin remorque</th><th class="actions-ligne"><span class="masque">Actions</span></th></tr></thead>
+      <thead><tr><th>Pseudo</th><th>Téléphone</th><th>Email</th><th>Actif</th><th>Admin appli</th><th>Admin remorque</th><th>CA</th><th class="actions-ligne"><span class="masque">Actions</span></th></tr></thead>
       <tbody>${lignes}</tbody>
     </table></div>`;
 }
@@ -86,7 +87,7 @@ export function brancherAdherents(racine, actions, reafficher) {
       await actions.appeler('adherent_enregistrer', {
         original: f.dataset.original || undefined,
         nom: f.nom.value, prenom: f.prenom.value, nom_famille: f.nom_famille.value, telephone: f.telephone.value, email: f.email.value,
-        actif: ouiCase(f, 'actif'), admin: ouiCase(f, 'admin'), admin_remorque: ouiCase(f, 'admin_remorque'),
+        actif: ouiCase(f, 'actif'), admin: ouiCase(f, 'admin'), admin_remorque: ouiCase(f, 'admin_remorque'), membre_ca: ouiCase(f, 'membre_ca'),
       });
       actions.toast('Adhérent enregistré.');
       reafficher({ edition: null });

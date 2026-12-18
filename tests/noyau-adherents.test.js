@@ -18,7 +18,7 @@ test('liste : réservée à un administrateur vérifié ; triée par pseudo, ave
   assert.equal(r.ok, true, JSON.stringify(r));
   const noms = r.data.adherents.map((a) => a.nom);
   assert.deepEqual(noms, [...noms].sort((a, b) => a.localeCompare(b, 'fr')));
-  assert.deepEqual(Object.keys(r.data.adherents[0]).sort(), ['actif', 'admin', 'admin_remorque', 'email', 'nom', 'nom_famille', 'prenom', 'telephone']);
+  assert.deepEqual(Object.keys(r.data.adherents[0]).sort(), ['actif', 'admin', 'admin_remorque', 'email', 'membre_ca', 'nom', 'nom_famille', 'prenom', 'telephone']);
   assert.equal(t.appel('adherents_lire', { jeton: t.connecter('0600000002') }).erreur, 'admin_non_verifie');
 });
 
@@ -35,9 +35,9 @@ test('création : numéro normalisé, pseudo obligatoire, email vérifié, numé
   assert.equal(appel('adherent_enregistrer', { telephone: '12', nom: 'Zoé' }).erreur, 'adherent_invalide');
   assert.equal(appel('adherent_enregistrer', { telephone: '0698765432', nom: 'Zoé', email: 'pas-un-mail' }).erreur, 'adherent_invalide');
   assert.equal(appel('adherent_enregistrer', { telephone: '0600000002', nom: 'Double' }).erreur, 'telephone_existant');
-  const r = appel('adherent_enregistrer', { telephone: '06 98 76 54 32', nom: ' Zoé ', email: 'Zoe@Example.org', actif: true, admin: false, admin_remorque: true });
+  const r = appel('adherent_enregistrer', { telephone: '06 98 76 54 32', nom: ' Zoé ', email: 'Zoe@Example.org', actif: true, admin: false, admin_remorque: true, membre_ca: true });
   assert.equal(r.ok, true, JSON.stringify(r));
-  assert.deepEqual(ligne(t, '+33698765432'), { telephone: '+33698765432', nom: 'Zoé', prenom: '', nom_famille: '', email: 'zoe@example.org', actif: true, admin: false, admin_remorque: true });
+  assert.deepEqual(ligne(t, '+33698765432'), { telephone: '+33698765432', nom: 'Zoé', prenom: '', nom_famille: '', email: 'zoe@example.org', actif: true, admin: false, admin_remorque: true, membre_ca: true });
   assert.equal(t.appel('connexion', { telephone: '0698765432' }).ok, true);
 });
 
@@ -112,4 +112,14 @@ test('nom et prénom : facultatifs, 60 caractères au plus ; gardés si la requ�
   assert.equal(ligne(t, '+33698765432').prenom.length, 60);
   appel('adherent_enregistrer', { original: '+33698765432', telephone: '0698765432', nom: 'Zoé2' });
   assert.equal(ligne(t, '+33698765432').nom_famille, 'Martin');
+});
+
+test('membre du CA : gardé quand la requête ne le précise pas (appli pas encore à jour)', () => {
+  const { t, appel } = admin();
+  appel('adherent_enregistrer', { original: '+33600000002', telephone: '0600000002', nom: 'Ben', membre_ca: true, actif: true });
+  assert.equal(ligne(t, '+33600000002').membre_ca, true);
+  appel('adherent_enregistrer', { original: '+33600000002', telephone: '0600000002', nom: 'Ben', actif: true });
+  assert.equal(ligne(t, '+33600000002').membre_ca, true);
+  appel('adherent_enregistrer', { original: '+33600000002', telephone: '0600000002', nom: 'Ben', membre_ca: false, actif: true });
+  assert.equal(ligne(t, '+33600000002').membre_ca, false);
 });

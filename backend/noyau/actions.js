@@ -70,6 +70,7 @@ function utilisateurCourant(requete, ctx) {
     // identite_verifiee : code mail saisi sur cet appareil (administrateur ou gestionnaire de la remorque).
     est_admin, admin_verifie: est_admin && estVrai(jeton.admin_verifie), identite_verifiee: estVrai(jeton.admin_verifie), jeton_hash: hash,
     admin_remorque: adherent.admin_remorque === true || estVrai(adherent.admin_remorque),
+    membre_ca: adherent.membre_ca === true || estVrai(adherent.membre_ca),
   };
 }
 

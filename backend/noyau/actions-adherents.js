@@ -17,7 +17,7 @@ function exigerGestionAdherents(ctx, u) {
 // prenom et nom_famille : nom réel de l'adhérent, connu des seuls administrateurs (jamais envoyé côté adhérent).
 const vueAdherent = (a) => ({
   telephone: a.telephone, nom: a.nom, prenom: a.prenom || '', nom_famille: a.nom_famille || '', email: a.email || '',
-  actif: oui(a.actif), admin: oui(a.admin), admin_remorque: oui(a.admin_remorque),
+  actif: oui(a.actif), admin: oui(a.admin), admin_remorque: oui(a.admin_remorque), membre_ca: oui(a.membre_ca),
 });
 // Champ facultatif : absent de la requête, la valeur enregistrée est gardée.
 const texteLibre = (valeur, avant) => (valeur === undefined ? String(avant || '') : String(valeur || '').trim().slice(0, 60));
@@ -59,6 +59,7 @@ export function actionAdherentEnregistrer(ctx, u, req) {
     actif: req.actif === undefined ? true : oui(req.actif),
     admin: oui(req.admin),
     admin_remorque: oui(req.admin_remorque),
+    membre_ca: req.membre_ca === undefined ? oui(avant && avant.membre_ca) : oui(req.membre_ca),
   };
   if (original === u.telephone && (!fiche.actif || !fiche.admin)) {
     throw erreurMetier('interdit_soi', 'Tu ne peux pas te désactiver ni te retirer le statut administrateur.');
