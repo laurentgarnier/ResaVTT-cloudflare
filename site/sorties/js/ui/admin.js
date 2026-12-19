@@ -2,6 +2,7 @@
 import { renderStatsRemorque } from './remorque.js';
 import { renderAdminDates } from './evenements.js';
 import { renderAdminCA } from './ca.js';
+import { renderFrequentation } from './frequentation.js';
 import { echapper } from '../logique/html.js';
 import { renderAdherents } from './adherents.js';
 import { renderBlocDeparts, brancherBlocDeparts, lireBlocDeparts } from './departs-formulaire.js';
@@ -346,7 +347,7 @@ export function renderAdmin(d, onglet, options = {}) {
   const { regleEditee, rappelEdite } = options;
   if (onglet === 'recurrences' && regleEditee) return `<section class="admin">${ecranRegle(d, regleEditee)}</section>`;
   if (onglet === 'rappels' && rappelEdite) return `<section class="admin">${ecranRappel(d, rappelEdite)}</section>`;
-  const contenu = { recurrences: () => ongletRecurrences(d), fermetures: () => ongletFermetures(d), remorque: () => ongletRemorque(d), rappels: () => ongletRappels(d), parametres: () => ongletParametres(d), messages: () => ongletMessages(d), stats: () => ongletStats(d) + renderStatsRemorque(d.remorque), adherents: () => renderAdherents(d, options), dates: () => renderAdminDates(d, options), ca: () => renderAdminCA(d, options) }[onglet] || (() => ongletParametres(d));
+  const contenu = { recurrences: () => ongletRecurrences(d), fermetures: () => ongletFermetures(d), remorque: () => ongletRemorque(d), rappels: () => ongletRappels(d), parametres: () => ongletParametres(d), messages: () => ongletMessages(d), stats: () => (d.frequentation ? renderFrequentation(d.frequentation, options) : '') + ongletStats(d) + renderStatsRemorque(d.remorque), adherents: () => renderAdherents(d, options), dates: () => renderAdminDates(d, options), ca: () => renderAdminCA(d, options) }[onglet] || (() => ongletParametres(d));
   return `<section class="admin">
     <a class="retour" href="#/">‹ Calendrier</a>
     <h1 style="font-size:20px;margin:0">⚙ Administration</h1>

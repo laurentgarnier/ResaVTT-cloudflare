@@ -130,7 +130,7 @@ export function purger(ctx, aujourdhui) {
     ctx.depot.supprimer('Traces', (t) => anciennes.has(t.sortie_id));
   }
   anonymiserRemorque(ctx, limite);
-  purgerFrequentation(ctx, limite);
+  purgerFrequentation(ctx, dateMoinsMois(aujourdhui, 13)); // 13 mois : de quoi afficher une année complète
   ctx.depot.supprimer('Envois', (e) => String(e.horodatage).slice(0, 10) < limite);
   ctx.depot.supprimer('Jetons', (j) => String(j.derniere_utilisation).slice(0, 10) < limiteJetons);
 

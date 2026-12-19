@@ -76,12 +76,15 @@ test('lecture : administrateur vérifié seulement, période valide', () => {
   assert.deepEqual(r.data.pages.map((p) => p.page), ['sorties', 'sortie', 'proposer', 'dates', 'remorque', 'profil', 'ca', 'admin']);
 });
 
-test('purge : l\'historique plus ancien que la durée de conservation est effacé', () => {
+test('purge : la fréquentation est gardée 13 mois (vue sur 12 mois possible), pas un mois comme les sorties', () => {
   const { t, ben, vue, a } = freq();
   a(8, 0, 1); vue(ben, 'sorties');
   a(8, 0, 2); vue(ben, 'sorties');
-  t.depot.modifier('FreqHistorique', () => true, { jour: '2025-10-01' });
+  a(8, 0, 3); vue(ben, 'sorties');
+  const [h1, h2] = t.depot.lire('FreqHistorique');
+  t.depot.modifier('FreqHistorique', (l) => l.jour === h1.jour, { jour: '2025-10-01' });
+  t.depot.modifier('FreqHistorique', (l) => l.jour === h2.jour, { jour: '2026-01-15' });
   purger(t.ctx, '2026-11-12');
-  assert.equal(t.depot.lire('FreqHistorique').length, 0);
+  assert.deepEqual(t.depot.lire('FreqHistorique').map((l) => l.jour), ['2026-01-15']);
   assert.equal(t.depot.lire('FreqDuJour').length, 1);
 });

@@ -20,6 +20,8 @@ import { brancherAdherents } from './ui/adherents.js';
 import { renderRemorque, brancherRemorque } from './ui/remorque.js';
 import { renderDates, brancherDates, brancherAdminDates } from './ui/evenements.js';
 import { renderCA, brancherAdminCA } from './ui/ca.js';
+import { brancherFrequentation, periodeFrequentation } from './ui/frequentation.js';
+import { pageDuHash } from './logique/frequentation.js';
 import { renderEncartInstallation, plateformeDepuis } from './ui/installation.js';
 import { reaffichageAutomatiquePermis, destinationApresConnexion, doitRelireCalendrier, calendrierAChange, INTERVALLE_CALENDRIER_MS, destinationLienCourt, vueDuCalendrier } from './ui/navigation.js';
 import { creerAttente } from './ui/attente.js';
@@ -95,6 +97,19 @@ const ECRITURES = ['connexion', 'inscription', 'sortie_creer', 'sortie_modifier'
   'remorque_demander', 'remorque_annuler', 'remorque_valider', 'remorque_refuser', 'remorque_bloquer', 'remorque_debloquer'];
 // Appels de fond (rafraîchissement de la discussion) : pas d'indicateur d'attente.
 const SILENCIEUSES = ['discussion_lire'];
+// Période de la fréquentation (Admin Statistiques), gardée d'un affichage à l'autre.
+let periodeFreq = null;
+// Dernière page signalée pour la fréquentation : un réaffichage dans les 10 s n'est pas recompté.
+let derniereVue = { page: null, a: 0 };
+
+// Fréquentation : signale la page ouverte, en silence (ni attente, ni écran de connexion, erreurs ignorées).
+function signalerPage(hash) {
+  const page = pageDuHash(hash);
+  const t = Date.now();
+  if (!page || (page === derniereVue.page && t - derniereVue.a < 10000)) return;
+  derniereVue = { page, a: t };
+  appeler('page_vue', { page }).catch(() => {});
+}
 const FRAICHEUR = 2000; // ms : un calendrier reçu depuis moins longtemps n'est pas redemandé
 const vue = () => document.getElementById('vue');
 
@@ -403,12 +418,22 @@ async function afficherAdmin(racine, onglet, initiales = {}) {
     return;
   }
   if (onglet === 'stats') {
-    const [stats, remorque] = await Promise.all([
+    periodeFreq ||= { periode: '30', ...periodeFrequentation('30', etat.cal.aujourdhui) };
+    const [stats, remorque, frequentation] = await Promise.all([
       actions.appeler('admin_stats', { annee: initiales.annee }),
       actions.appeler('remorque_stats', { annee: initiales.annee }).catch(() => null),
+      actions.appeler('admin_frequentation', { du: periodeFreq.du, au: periodeFreq.au }).catch((e) => { toast(e.message); return null; }),
     ]);
     const montrer = remorque && ((etat.cal.remorque && etat.cal.remorque.active) || remorque.reservations || remorque.refusees || remorque.annulees);
-    racine.innerHTML = renderAdmin({ ...stats, remorque: montrer ? remorque : null }, 'stats');
+    racine.innerHTML = renderAdmin({ ...stats, remorque: montrer ? remorque : null, frequentation }, 'stats', { periode: periodeFreq.periode });
+    // Nouvelle période : l'onglet est réaffiché sur un élément neuf (écouteurs non cumulés), à la même position.
+    brancherFrequentation(racine, etat.cal.aujourdhui, (p) => {
+      periodeFreq = p;
+      const y = window.scrollY;
+      const neuf = racine.cloneNode(false);
+      racine.replaceWith(neuf);
+      afficherAdmin(neuf, 'stats', initiales).then(() => window.scrollTo(0, y)).catch((e) => toast(e.message));
+    });
     return;
   }
   let options = initiales;
@@ -526,7 +551,10 @@ async function routerSansAttente() {
   ancienne.replaceWith(neuve);
   for (const r of ROUTES) {
     const m = hash.match(r.motif);
-    if (m) return r.afficher(neuve, m);
+    if (m) {
+      signalerPage(hash);
+      return r.afficher(neuve, m);
+    }
   }
   location.hash = '#/';
   return undefined;

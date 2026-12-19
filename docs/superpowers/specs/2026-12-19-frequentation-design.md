@@ -26,7 +26,7 @@ sorties (calendrier et jour), sortie (fiche), proposer (créer ou modifier une s
   - `FreqHistorique` : les jours passés, où `page_vue` déplace les lignes d'un jour terminé (ajout sans lecture).
 - `personne` = empreinte (16 caractères) du numéro mélangé à une clé propre au club (`frequentation_sel`, créée au
   premier usage) : le numéro n'est pas stocké. Pseudonymisation, pas anonymat : c'est dit dans « Données personnelles ».
-- Conservation : comme les autres données (`conservation_mois`, 12 mois par défaut), purge quotidienne.
+- Conservation : 13 mois (les sorties ne sont gardées qu'un mois, `conservation_mois`), pour permettre la vue sur 12 mois ; purge quotidienne.
 
 ## Appel de l'appli
 À chaque changement de page, l'appli envoie `page_vue { page }` en silence (pas d'indicateur d'attente, erreurs

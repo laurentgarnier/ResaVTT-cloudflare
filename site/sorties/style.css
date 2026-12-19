@@ -622,3 +622,24 @@ dialog.image-grande .fermer { position: absolute; top: 8px; right: 8px; width: 3
 .evenement-ca .ordre-du-jour { margin-top: 6px; }
 .choix-responsables { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 8px; }
 .avertissement { color: #9a5b00; font-size: 0.9em; margin: 2px 0; }
+
+/* Fréquentation (Admin Statistiques) : période, graphique par tranche horaire empilé, tableau des pages. */
+.frequentation h4 { margin: 14px 0 6px; font-size: 14px; }
+.periode-freq { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; margin: 8px 0 10px; }
+.periode-freq label { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 0; }
+.periode-freq input { width: auto; }
+.chiffres small { display: block; }
+.graphique-freq { display: flex; align-items: flex-end; gap: 2px; height: 110px; border-bottom: 1px solid var(--line); }
+.graphique-freq .tranche { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.graphique-freq i, .legende-freq i { display: block; }
+.frequentation .adh { background: var(--rouge, #a32d2d); }
+.frequentation .res { background: #378add; }
+.legende-freq { display: flex; gap: 14px; font-size: 12px; color: var(--mut); margin-bottom: 4px; }
+.legende-freq span { display: flex; align-items: center; gap: 4px; }
+.legende-freq i { width: 10px; height: 10px; border-radius: 2px; }
+.axe-freq { display: flex; justify-content: space-between; font-size: 11px; color: var(--mut); margin-top: 2px; }
+.pages-freq { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pages-freq th, .pages-freq td { padding: 5px 4px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; }
+.pages-freq th:first-child, .pages-freq td:first-child { text-align: left; }
+.pages-freq thead th { color: var(--mut); font-size: 12px; }
+.pages-freq .groupe th { text-align: left; color: var(--mut); font-size: 12px; padding-top: 10px; }

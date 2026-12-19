@@ -89,7 +89,7 @@ export function actionAdminFrequentation(ctx, u, req) {
   };
 }
 
-// Purge : même durée de conservation que les autres données.
+// Purge : la fréquentation est gardée 13 mois (automate.js), plus longtemps que les sorties : que des totaux et empreintes.
 export function purgerFrequentation(ctx, limite) {
   ctx.depot.supprimer('FreqHistorique', (l) => l.jour < limite);
   ctx.depot.supprimer('FreqDuJour', (l) => l.jour < limite);
