@@ -22,6 +22,9 @@ export const ONGLETS = {
   Bilan: ['sortie_id', 'date', 'heure', 'statut', 'participants'],
   Adherents: ['telephone', 'nom', 'prenom', 'nom_famille', 'email', 'actif', 'admin', 'admin_remorque', 'membre_ca'], // Cloudflare autonome : la liste des adhérents
   Remorque: ['id', 'debut', 'fin', 'statut', 'motif', 'commentaire', 'demandeur_tel', 'demandeur_nom', 'traite_par', 'traite_le', 'cree_le'],
+  // Fréquentation : une ligne par personne (empreinte) et par jour ; la journée en cours, puis l'historique.
+  FreqDuJour: ['jour', 'personne', 'heures', 'heures_adherent', 'pages'],
+  FreqHistorique: ['jour', 'personne', 'heures', 'heures_adherent', 'pages'],
   ReunionsCA: ['id', 'date', 'heure', 'lieu', 'ordre_du_jour', 'modifie_le'], // réunions du conseil d'administration
   Evenements: ['id', 'titre', 'date', 'date_fin', 'texte', 'image_id', 'cree_par', 'modifie_le'], // dates à retenir (annonces)
 };

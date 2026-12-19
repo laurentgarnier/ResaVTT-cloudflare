@@ -26,6 +26,8 @@ const TABLES_PAR_ACTION = {
   discussion_lire: ['Jetons', 'Discussions', 'Inscriptions'],
   trace_lire: ['Jetons', 'Traces'],
   admin_stats: ONGLETS_BILAN,
+  page_vue: ['Jetons', 'Adherents', 'Parametres', 'FreqDuJour'],
+  admin_frequentation: ['Jetons', 'Adherents', 'Parametres', 'FreqDuJour', 'FreqHistorique'],
 };
 
 const json = (objet, status = 200) => new Response(JSON.stringify(objet), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });

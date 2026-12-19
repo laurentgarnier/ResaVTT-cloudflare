@@ -23,6 +23,7 @@ const COQUILLE = [
   'js/logique/droits.js',
   'js/logique/gpx.js',
   'js/logique/evenements.js',
+  'js/logique/frequentation.js',
   'js/logique/html.js',
   'js/logique/icones.js',
   'js/logique/liens.js',

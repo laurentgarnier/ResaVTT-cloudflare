@@ -9,8 +9,10 @@
 import { ONGLETS } from '../backend/noyau/schema.js';
 
 export const ONGLETS_TOUS = Object.keys(ONGLETS);
-// Journal et Bilan ne servent qu'à la purge et aux statistiques : pas lus par une requête ordinaire.
-export const ONGLETS_REQUETE = ONGLETS_TOUS.filter((o) => o !== 'Journal' && o !== 'Bilan');
+// Journal, Bilan et la fréquentation ne servent qu'à la purge et aux statistiques : pas lus par une requête ordinaire
+// (une table oubliée est chargée à la demande).
+const HORS_REQUETE = ['Journal', 'Bilan', 'FreqDuJour', 'FreqHistorique'];
+export const ONGLETS_REQUETE = ONGLETS_TOUS.filter((o) => !HORS_REQUETE.includes(o));
 
 export const nom = (identifiant) => `"${String(identifiant).replace(/"/g, '""')}"`;
 export const colonnes = (onglet) => ONGLETS[onglet] || [];

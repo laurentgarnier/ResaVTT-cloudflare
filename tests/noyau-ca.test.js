@@ -210,3 +210,8 @@ test('envoyer maintenant : la prochaine réunion part tout de suite, même hors 
   assert.deepEqual(r.data, { date: '2027-01-12', destinataires: 3 });
   assert.equal(t.mails.filter((m) => /CA/.test(m.objet)).length, 3);
 });
+
+test('saisie : une date impossible (mois 13) est refusée proprement', () => {
+  const { reunion } = ca();
+  assert.equal(reunion({ date: '2026-13-01' }).erreur, 'date_invalide');
+});

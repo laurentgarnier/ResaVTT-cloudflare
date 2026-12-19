@@ -13,7 +13,7 @@ const DATE_CA = /^\d{4}-\d{2}-\d{2}$/;
 const HEURE_CA = /^([01]\d|2[0-3]):[0-5]\d$/;
 const ouiCA = (v) => v === true || estVrai(v) || String(v).trim().toLowerCase() === 'oui';
 const texteCA = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
-const dateValideCA = (d) => DATE_CA.test(d) && new Date(`${d}T12:00:00Z`).toISOString().slice(0, 10) === d;
+const dateValideCA = (d) => { const t = new Date(`${d}T12:00:00Z`); return DATE_CA.test(d) && !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d; };
 const parDateCA = (a, b) => (a.date + a.heure).localeCompare(b.date + b.heure);
 const hhmmCA = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
