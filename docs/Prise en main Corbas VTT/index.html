@@ -1,0 +1,358 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Prise en main Corbas VTT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap">
+<style>
+/* Mise en page : une colonne de lecture large, chaque étape = texte à gauche, écran du téléphone à droite (empilés sur téléphone). */
+:root {
+  --fond: #ffffff;
+  --encre: #1d1616;
+  --doux: #5c514d;
+  --rouge: #b3000c;
+  --rouge-doux: #fbe6e6;
+  --panneau: #f4f1ef;
+  --trait: #e2dad6;
+  --vert: #2e6b12;
+  --vert-doux: #eaf3de;
+  --cadre: #2a2222;
+  --texte: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+  --titre: "Bricolage Grotesque", "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fond: #171313; --encre: #f3eeec; --doux: #c2b6b1; --rouge: #ff6b6b; --rouge-doux: #3a1a1a;
+    --panneau: #221c1c; --trait: #3b3232; --vert: #a7d67c; --vert-doux: #1f2c15; --cadre: #4a3f3f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --fond: #171313; --encre: #f3eeec; --doux: #c2b6b1; --rouge: #ff6b6b; --rouge-doux: #3a1a1a;
+  --panneau: #221c1c; --trait: #3b3232; --vert: #a7d67c; --vert-doux: #1f2c15; --cadre: #4a3f3f; color-scheme: dark;
+}
+body { background: var(--fond); color: var(--encre); font-family: var(--texte); font-size: 19px; line-height: 1.6; }
+.page { max-width: 980px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--titre); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(34px, 6vw, 52px); font-weight: 800; letter-spacing: -0.01em; }
+h2 { font-size: clamp(26px, 4vw, 34px); font-weight: 800; margin-top: 56px; padding-top: 18px; border-top: 3px solid var(--rouge); }
+h3 { font-size: 23px; font-weight: 700; margin: 28px 0 6px; }
+p { margin: 10px 0; max-width: 62ch; }
+a { color: var(--rouge); }
+.chapeau { font-size: 21px; color: var(--doux); margin-top: 12px; max-width: 58ch; }
+.entete { display: grid; gap: 6px; }
+.club { font-family: var(--titre); font-weight: 800; color: var(--rouge); letter-spacing: 0.08em; text-transform: uppercase; font-size: 15px; }
+.sommaire { margin-top: 26px; background: var(--panneau); border-radius: 14px; padding: 16px 20px; }
+.sommaire b { display: block; font-size: 17px; margin-bottom: 6px; }
+.sommaire ol { margin: 0; padding-left: 24px; display: grid; gap: 4px; }
+.etape { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: start; margin-top: 30px; }
+.etape > div { min-width: 0; }
+.num { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--rouge); color: #fff; font-family: var(--titre); font-weight: 800; font-size: 20px; margin-right: 10px; vertical-align: middle; }
+:root:not([data-theme="light"]) .num { color: #fff; }
+.etape h3 { margin-top: 0; display: flex; align-items: center; }
+figure { margin: 0; }
+.ecran { box-sizing: border-box; display: block; width: 100%; max-width: 280px; border-radius: 22px; border: 6px solid var(--cadre); background: var(--cadre); }
+figcaption { font-size: 15px; color: var(--doux); margin-top: 8px; text-align: center; }
+.bouton { display: inline-block; background: var(--rouge); color: #fff; font-weight: 700; border-radius: 999px; padding: 1px 12px; white-space: nowrap; }
+.bouton-clair { display: inline-block; border: 2px solid var(--trait); border-radius: 999px; padding: 0 10px; font-weight: 700; white-space: nowrap; }
+.astuce { background: var(--vert-doux); border-left: 6px solid var(--vert); padding: 12px 16px; border-radius: 0; margin: 16px 0; max-width: 62ch; }
+.astuce b { color: var(--vert); }
+.attention { background: var(--rouge-doux); border-left: 6px solid var(--rouge); padding: 12px 16px; border-radius: 0; margin: 16px 0; max-width: 62ch; }
+.liste { margin: 10px 0; padding-left: 0; list-style: none; display: grid; gap: 10px; max-width: 64ch; }
+.liste li { padding-left: 18px; border-left: 3px solid var(--trait); }
+.liste b { color: var(--encre); }
+.deux { display: grid; grid-template-columns: repeat(2, minmax(0, 280px)); gap: 20px; margin-top: 18px; }
+.systemes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 12px; }
+.systeme { background: var(--panneau); border-radius: 14px; padding: 14px 16px; }
+.systeme > b { font-family: var(--titre); font-size: 19px; display: block; margin-bottom: 4px; }
+.systeme ol { margin: 0; padding-left: 22px; }
+.pied { margin-top: 56px; color: var(--doux); font-size: 16px; border-top: 1px solid var(--trait); padding-top: 14px; }
+.icone-appli { margin: 14px 0 4px; }
+/* Impression et PDF : couleurs claires, une étape n'est jamais coupée entre deux pages, chaque partie commence en haut d'une page. */
+@page { size: A4; margin: 14mm 12mm; }
+@media print {
+  :root { --fond: #fff; --encre: #1d1616; --doux: #5c514d; --rouge: #b3000c; --rouge-doux: #fbe6e6; --panneau: #f4f1ef; --trait: #e2dad6; --vert: #2e6b12; --vert-doux: #eaf3de; --cadre: #2a2222; color-scheme: light; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 15px; }
+  .page { max-width: none; padding: 0; }
+  h2 { margin-top: 36px; }
+  #premiere-fois { break-before: page; margin-top: 0; }
+  h2, h3 { break-after: avoid; }
+  .etape, .systeme, .astuce, .attention, .liste li, figure, .sommaire { break-inside: avoid; }
+  .etape { grid-template-columns: minmax(0, 1fr) 220px; }
+  .ecran { max-width: 220px; }
+  .deux { grid-template-columns: repeat(2, 220px); }
+  a { color: inherit; text-decoration: none; }
+  .pied { margin-top: 8px; padding-top: 6px; font-size: 12px; line-height: 1.3; break-before: avoid; }
+  .liste { gap: 6px; }
+}
+@media (max-width: 720px) {
+  .etape { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .etape figure { justify-self: center; }
+  .deux, .systemes { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .systeme { justify-self: stretch; }
+}
+</style>
+
+<main class="page">
+  <header class="entete">
+    <span class="club">Corbas VTT</span>
+    <h1>Prise en main de l'appli des sorties</h1>
+    <p class="chapeau">Tu as reçu un lien pour t'inscrire aux sorties du club ? Ce guide t'accompagne pas à pas, du premier clic jusqu'à ton inscription. Prends ton téléphone, on y va ensemble.</p>
+  </header>
+
+  <nav class="sommaire" aria-label="Sommaire">
+    <b>Au programme</b>
+    <ol>
+      <li><a href="#premiere-fois">La première fois : ouvrir l'appli</a></li>
+      <li><a href="#s-inscrire">S'inscrire à une sortie</a></li>
+      <li><a href="#comprendre">Comprendre ce que tu vois à l'écran</a></li>
+      <li><a href="#personnaliser">Personnaliser l'appli avec ton badge</a></li>
+      <li><a href="#famille">Inscrire des membres de ta famille</a></li>
+      <li><a href="#proposer">Proposer une sortie, avec un ou plusieurs départs</a></li>
+      <li><a href="#informe">Rester informé</a></li>
+      <li><a href="#souci">En cas de souci</a></li>
+    </ol>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="premiere-fois">1. La première fois : ouvrir l'appli</h2>
+  <p>Il te faut seulement ton téléphone et le <b>numéro de portable que tu as donné au club</b>. Pas de mot de passe à retenir.</p>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">1</span>Touche le lien</h3>
+      <p>Le club t'a envoyé un lien par WhatsApp ou par mail. Touche-le : une page s'ouvre dans ton navigateur internet (Safari sur iPhone, Chrome sur Android).</p>
+      <h3><span class="num">2</span>Tape ton numéro</h3>
+      <p>Touche la case <b>« Votre numéro de téléphone »</b>, tape ton numéro de portable, puis touche le bouton rouge <span class="bouton">Se connecter</span>.</p>
+      <div class="astuce"><b>Bon à savoir :</b> ton numéro sert seulement à te reconnaître. Les autres adhérents ne le voient jamais. Tu n'auras pas à le retaper : l'appli se souvient de toi sur ce téléphone.</div>
+    </div>
+    <figure><img class="ecran" src="img/01-connexion.jpg" alt="Écran de connexion : la case du numéro de téléphone et le bouton rouge Se connecter."><figcaption>L'écran de connexion</figcaption></figure>
+  </section>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">3</span>Installe l'appli sur ton écran d'accueil</h3>
+      <p>C'est conseillé : ensuite, tu ouvriras l'appli d'un simple toucher sur l'icône <b>Corbas VTT</b>, comme n'importe quelle application. Un encadré te le propose en haut de l'écran la première fois.</p>
+      <div class="systemes">
+        <div class="systeme"><b>Sur iPhone</b>
+          <ol><li>Dans Safari, touche le bouton <b>Partager</b> (un carré avec une flèche vers le haut). Tu ne le vois pas ? Touche d'abord les trois petits points <b>⋯</b>.</li><li>Descends un peu et choisis <b>« Sur l'écran d'accueil »</b>.</li><li>Touche <b>Ajouter</b>.</li></ol>
+        </div>
+        <div class="systeme"><b>Sur Android</b>
+          <ol><li>Dans Chrome, touche le bouton <b>Installer</b> de l'encadré, ou le menu <b>⋮</b> en haut à droite.</li><li>Choisis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>.</li></ol>
+        </div>
+      </div>
+      <p>Tu préfères attendre ? Touche <b>« Plus tard »</b> : l'encadré disparaît.</p>
+      <p>Une fois installée, l'appli a sa propre icône, le logo du club, nommée <b>Corbas VTT</b>. Ouvre-la toujours depuis cette icône.</p>
+      <p class="icone-appli"><img src="img/icone-appli.png" alt="L'icône de l'appli : le logo Corbas VTT, avec son nom en dessous." width="120"></p>
+    </div>
+    <figure><img class="ecran" src="img/02-installer.jpg" alt="Encadré Installez l'appli en haut de l'écran d'accueil, avec le lien Plus tard."><figcaption>L'encadré qui propose l'installation</figcaption></figure>
+  </section>
+
+  <!-- 2 -->
+  <h2 id="s-inscrire">2. S'inscrire à une sortie</h2>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">4</span>Trouve la sortie qui te plaît</h3>
+      <p>L'écran d'accueil montre les jours qui arrivent, les uns sous les autres. Fais défiler avec le doigt, de bas en haut.</p>
+      <p>Chaque sortie est dans un cadre blanc, avec son <b>heure en rouge</b> et son nom. <b>Touche le cadre</b> pour ouvrir la sortie.</p>
+    </div>
+    <figure><img class="ecran" src="img/03-agenda.jpg" alt="Liste des jours : le vendredi 4 décembre contient la sortie Boucle des étangs à 13 h 30, 8 inscrits."><figcaption>Une sortie le vendredi à 13 h 30</figcaption></figure>
+  </section>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">5</span>Touche « Je m'inscris »</h3>
+      <p>En haut, tu vois le nom de la sortie, l'heure et le lieu du rendez-vous. En dessous, la liste des personnes déjà inscrites.</p>
+      <p>Touche le grand bouton rouge <span class="bouton">Je m'inscris</span>. C'est tout !</p>
+    </div>
+    <figure><img class="ecran" src="img/04-fiche.jpg" alt="Fiche de la sortie Samedi après-midi : heure 14 h, lieu PDL, liste des inscrits et grand bouton rouge Je m'inscris."><figcaption>La fiche d'une sortie</figcaption></figure>
+  </section>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">6</span>Le bandeau vert le confirme</h3>
+      <p>Le bandeau vert <b>« ✓ Vous êtes inscrit »</b> apparaît, et ton nom s'ajoute dans la liste, entouré de rouge.</p>
+      <p>Tu as un empêchement ? Touche <span class="bouton-clair">Me désinscrire</span>, à droite du bandeau.</p>
+      <div class="attention">Tu peux t'inscrire ou te désinscrire <b>jusqu'à l'heure du rendez-vous</b>. Après, c'est fermé.</div>
+    </div>
+    <figure><img class="ecran" src="img/05-inscrit.jpg" alt="Bandeau vert Vous êtes inscrit, à côté du bouton Me désinscrire ; Ben apparaît encadré dans la liste."><figcaption>Inscrit : bandeau vert et ton nom dans la liste</figcaption></figure>
+  </section>
+
+  <!-- 3 -->
+  <h2 id="comprendre">3. Comprendre ce que tu vois à l'écran</h2>
+
+  <h3>L'écran d'accueil</h3>
+  <div class="deux">
+    <figure><img class="ecran" src="img/07-mes-sorties.jpg" alt="En haut, l'encadré Mes prochaines sorties, puis le jour d'aujourd'hui avec sa météo et la météo heure par heure."><figcaption>Tes sorties en tête, puis les jours</figcaption></figure>
+    <figure><img class="ecran" src="img/03-agenda.jpg" alt="Un jour avec sa météo, le nombre de sorties et d'inscrits, et le cadre d'une sortie."><figcaption>Un jour et ses sorties</figcaption></figure>
+  </div>
+  <ul class="liste">
+    <li><b>Mes prochaines sorties</b> : tout en haut, les sorties où tu es inscrit. Touche-en une pour l'ouvrir directement.</li>
+    <li><b>La date</b> du jour ; « aujourd'hui » est indiqué.</li>
+    <li><b>La météo</b> du matin et de l'après-midi : le temps (soleil, nuages…), la température, la pluie en millimètres (écrite en gras s'il en tombe) et le vent avec sa direction.</li>
+    <li><b>Heure par heure</b> : touche ces mots pour voir la météo heure par heure, de 6 h à 21 h. Fais glisser la bande vers la gauche pour voir la suite.</li>
+    <li><b>« 1 sortie · 8 inscrits »</b> : le résumé du jour.</li>
+    <li><b>« + Créer »</b> : pour proposer toi-même une sortie ce jour-là (voir la partie 6).</li>
+    <li>Les jours déjà passés sont rangés sous <b>« Jours passés »</b>, tout en haut.</li>
+  </ul>
+
+  <h3>Le cadre d'une sortie</h3>
+  <ul class="liste">
+    <li><b>L'heure en rouge</b> : l'heure du rendez-vous.</li>
+    <li><b>Le badge « Récurrente »</b> : une sortie habituelle du club, qui revient chaque semaine. <b>« Proposée par Ludo »</b> : une sortie proposée par un adhérent.</li>
+    <li><b>📍 PDL</b> : le lieu du rendez-vous.</li>
+    <li><b>35 km · 450 m D+</b> : la longueur du parcours, et le dénivelé, c'est-à-dire le total de la montée.</li>
+    <li><b>💬 1</b> : le nombre de messages dans la discussion de la sortie.</li>
+    <li><b>« 8 inscrits »</b> ; une coche <b>« ✓ Inscrit »</b> s'affiche quand tu en fais partie.</li>
+    <li><b>Le badge « Annulée »</b> : la sortie n'a pas lieu. Le motif est écrit juste en dessous (météo, chemins boueux…). Elle reste visible pour que personne ne se déplace pour rien.</li>
+  </ul>
+
+  <h3>La fiche d'une sortie, plus bas</h3>
+  <section class="etape">
+    <div>
+      <ul class="liste">
+        <li><b>L'horloge</b> donne l'heure, puis le lieu du rendez-vous. Pour une sortie habituelle, <b>« ✎ changer l'heure »</b> permet à chacun de décaler l'heure de cette semaine seulement ; un message prévient alors les inscrits.</li>
+        <li><b>Discussion</b> : pose une question ou préviens d'un retard. Écris dans la case <b>« Écrire un message… »</b> puis touche la flèche rouge ➤. Tout le monde voit les messages. La petite croix ✕ sur un de tes messages le supprime.</li>
+        <li><b>Traces GPX</b> : le parcours prévu, pour ton GPS ou ton appli de vélo. <b>Voir</b> affiche la carte, <b>Télécharger</b> l'enregistre sur ton téléphone.</li>
+        <li><b>Proposer une trace</b> : quand tu es inscrit, tu peux ajouter ton propre parcours. Évite les traces qui partent de chez toi : elles montrent ton adresse.</li>
+      </ul>
+    </div>
+    <figure><img class="ecran" src="img/06-discussion-traces.jpg" alt="Bas de la fiche : la discussion avec deux messages, puis une trace GPX avec les boutons Voir et Télécharger."><figcaption>La discussion et les traces</figcaption></figure>
+  </section>
+
+  <h3>La barre du bas</h3>
+  <p>Elle reste toujours en bas de l'écran :</p>
+  <ul class="liste">
+    <li><b>Sorties</b> (le petit vélo) : ramène à la liste des sorties, depuis n'importe où.</li>
+    <li><b>Remorque</b> : seulement quand le club ouvre la réservation de sa remorque à vélos.</li>
+    <li><b>Admin</b> : seulement pour les responsables du club.</li>
+    <li><b>Le rond avec tes initiales</b>, à droite : ton badge. Il ouvre ton profil (voir la partie suivante).</li>
+  </ul>
+
+  <!-- 4 -->
+  <h2 id="personnaliser">4. Personnaliser l'appli avec ton badge</h2>
+  <section class="etape">
+    <div>
+      <p>Touche le <b>rond avec tes initiales</b>, en bas à droite. Ton profil s'ouvre, avec trois réglages :</p>
+      <ul class="liste">
+        <li><b>Mise en page du calendrier</b> : <b>Agenda</b> (la liste des jours, réglage de départ) ou <b>Classique</b> (une bande avec les jours, et en dessous le jour choisi).</li>
+        <li><b>Thème</b> : les couleurs de l'appli. <b>Club</b> est le réglage de départ ; <b>Contraste</b> rend le texte plus facile à lire ; <b>Nuit</b> et <b>Ardoise</b> sont sombres, pour le soir.</li>
+        <li><b>Espacement</b> : <b>Aéré</b> sépare mieux les jours et donne plus de place au texte.</li>
+      </ul>
+      <p>Le changement se voit tout de suite. Il ne vaut que pour <b>ce téléphone</b> : sur une tablette, tu peux choisir autre chose.</p>
+      <p>Tout en bas du profil, <b>« Se déconnecter de cet appareil »</b> sert seulement si tu prêtes ou changes de téléphone.</p>
+    </div>
+    <figure><img class="ecran" src="img/08-profil.jpg" alt="Profil de Ben : réglages Mise en page (Classique, Agenda), Thème (Nuit, Clair, Contraste, Club, Ardoise) et Espacement (Compact, Aéré)."><figcaption>Ton profil et ses réglages</figcaption></figure>
+  </section>
+
+  <section class="etape">
+    <div>
+      <h3>La mise en page Classique</h3>
+      <p>En haut, une bande avec les jours. Fais-la glisser du doigt, et touche un jour pour l'afficher en dessous. Le <b>petit chiffre bleu</b> sur un jour indique le nombre de sorties prévues ce jour-là.</p>
+      <p>En dessous : la météo du jour, puis les sorties du matin et de l'après-midi. Celles où tu es inscrit sont entourées de rouge, avec la mention <b>« ✓ Inscrit »</b>.</p>
+    </div>
+    <figure><img class="ecran" src="img/09-classique.jpg" alt="Mise en page Classique : bande des jours avec le samedi 5 sélectionné et un badge 2, puis les sorties du matin et de l'après-midi."><figcaption>La mise en page Classique</figcaption></figure>
+  </section>
+
+  <!-- 5 -->
+  <h2 id="famille">5. Inscrire des membres de ta famille</h2>
+  <p>Ton conjoint, tes enfants ou un ami sans smartphone roulent avec toi ? Ajoute-les une fois pour toutes à ton compte, puis inscris-les en même temps que toi.</p>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">1</span>Ajoute-les dans ton profil</h3>
+      <p>Touche ton badge, en bas à droite, et descends jusqu'à <b>« Personnes de mon compte »</b>.</p>
+      <p>Touche <span class="bouton-clair">+ Ajouter une personne</span>, écris son prénom, puis touche <span class="bouton">Enregistrer</span>.</p>
+      <p>La croix ✕ retire une personne (n'oublie pas d'enregistrer ensuite).</p>
+    </div>
+    <figure><img class="ecran" src="img/10-personnes.jpg" alt="Personnes de mon compte : Ben et Lucas, le bouton Ajouter une personne et le bouton Enregistrer."><figcaption>Lucas ajouté au compte de Ben</figcaption></figure>
+  </section>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">2</span>Coche qui vient</h3>
+      <p>Sur la fiche d'une sortie, la question <b>« Qui vient ? »</b> apparaît. Coche les personnes qui participent : toi, tu es déjà coché.</p>
+      <p>Le bouton rouge compte les personnes cochées : <span class="bouton">Je m'inscris : 2 personnes</span>. Touche-le.</p>
+    </div>
+    <figure><img class="ecran" src="img/11-famille.jpg" alt="Question Qui vient ? avec Ben et Lucas cochés, et le bouton Je m'inscris : 2 personnes."><figcaption>Ben et Lucas sont cochés</figcaption></figure>
+  </section>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">3</span>Vérifie le bandeau vert</h3>
+      <p>Le bandeau rappelle qui est inscrit : <b>« ✓ Ben et Lucas sont inscrits »</b>.</p>
+      <p>Pour ajouter ou retirer quelqu'un, touche <span class="bouton-clair">Modifier mon inscription</span> : les cases réapparaissent. Décocher tout le monde vous désinscrit tous.</p>
+    </div>
+    <figure><img class="ecran" src="img/12-famille-inscrits.jpg" alt="Bandeau vert Ben et Lucas sont inscrits, à côté du bouton Modifier mon inscription."><figcaption>Toute la famille est inscrite</figcaption></figure>
+  </section>
+
+  <!-- 6 -->
+  <h2 id="proposer">6. Proposer une sortie, avec un ou plusieurs départs</h2>
+  <p>Tu as envie de rouler un jour où rien n'est prévu, ou de proposer un autre parcours ? Tout le monde peut proposer une sortie.</p>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">1</span>Touche « + Créer » sur le jour voulu</h3>
+      <p>Sur l'écran d'accueil, chaque jour a un lien <b>« + Créer »</b>. Touche celui du jour de ta sortie.</p>
+      <h3><span class="num">2</span>Remplis le formulaire</h3>
+      <ul class="liste">
+        <li><b>Quand ?</b> Matin ou après-midi.</li>
+        <li><b>Départs</b> : l'heure à gauche, le lieu du rendez-vous à droite.</li>
+        <li><b>Titre</b> : le nom que tout le monde verra, par exemple « Balade des Monts du Lyonnais ».</li>
+      </ul>
+    </div>
+    <figure><img class="ecran" src="img/13-creation.jpg" alt="Formulaire Créer une sortie : Matin choisi, bloc Départs avec trois lignes heure et lieu, et le titre."><figcaption>Le formulaire, avec trois départs</figcaption></figure>
+  </section>
+
+  <section class="etape">
+    <div>
+      <h3>Plusieurs points de départ</h3>
+      <p>Vous partez de plusieurs endroits ? Touche <span class="bouton-clair">+ Ajouter un départ</span> : une nouvelle ligne apparaît, remplis son heure et son lieu. Ajoute autant de lignes que de départs.</p>
+      <p>Deux départs peuvent avoir la <b>même heure</b> : par exemple 9 h au PDL et 9 h à la mairie. La croix ✕ retire une ligne.</p>
+      <h3><span class="num">3</span>Touche « Publier »</h3>
+      <p><b>Qui s'inscrit ?</b> : tu es coché d'office, ainsi que les personnes de ton compte que tu choisis. <b>« Ajouter des détails »</b> permet, si tu le souhaites, d'indiquer les kilomètres, le dénivelé, une description ou une trace.</p>
+      <p>Touche <span class="bouton">Publier</span> : ta sortie apparaît pour tous les adhérents.</p>
+    </div>
+    <figure><img class="ecran" src="img/14-creation-bas.jpg" alt="Bas du formulaire : Qui s'inscrit ? avec Ben coché, Ajouter des détails, et le bouton Publier."><figcaption>Le bas du formulaire</figcaption></figure>
+  </section>
+
+  <section class="etape">
+    <div>
+      <h3><span class="num">4</span>Préviens le club sur WhatsApp</h3>
+      <p>Ta sortie s'ouvre. L'encadré <b>« Prévenir le club »</b> contient un message déjà prêt, avec la météo et le lien. Touche <span class="bouton" style="background:#25a356">Partager sur WhatsApp</span>, choisis le groupe du club, puis envoie.</p>
+      <p>Les inscrits sont rangés <b>en colonnes, une par départ</b>, avec leur nombre.</p>
+      <p>Plus tard, sur ta sortie, un petit bouton vert permet de la partager à nouveau, et les boutons <b>« ✎ Modifier »</b> et <b>« Annuler la sortie »</b> sont tout en bas.</p>
+      <p>Tu annules ? L'appli te demande le <b>motif</b> (il s'affiche sur la sortie), puis te propose un message tout prêt : touche <span class="bouton" style="background:#25a356">Prévenir de l'annulation sur WhatsApp</span> pour avertir le groupe du club.</p>
+    </div>
+    <figure><img class="ecran" src="img/15-sortie-creee.jpg" alt="La sortie créée avec ses trois départs, l'encadré Prévenir le club avec le bouton Partager sur WhatsApp, et les inscrits en trois colonnes."><figcaption>La sortie publiée</figcaption></figure>
+  </section>
+
+  <section class="etape">
+    <div>
+      <h3>Ce que voient les adhérents</h3>
+      <p>Quand une sortie a plusieurs départs, chacun répond d'abord à <b>« D'où partez-vous ? »</b>, puis, s'il a de la famille dans son compte, à <b>« Qui vient ? »</b>. Le bandeau vert rappelle ensuite le départ choisi.</p>
+      <div class="astuce"><b>À retenir :</b> les inscriptions se ferment à l'heure du <b>premier</b> départ.</div>
+    </div>
+    <figure><img class="ecran" src="img/16-choix-depart.jpg" alt="Question 1 D'où partez-vous ? avec trois départs au choix, question 2 Qui vient ?, puis le bouton Je m'inscris : 1 personne."><figcaption>Le choix du départ</figcaption></figure>
+  </section>
+
+  <!-- 7 -->
+  <h2 id="informe">7. Rester informé</h2>
+  <ul class="liste">
+    <li><b>Les rappels</b> : quelques jours avant les sorties habituelles, le club envoie un rappel par mail à la liste du club, avec la météo prévue et un lien direct vers chaque sortie. Touche le lien pour t'inscrire.</li>
+    <li><b>Les annulations</b> : quand une sortie habituelle est annulée, un mail prévient la liste du club, et le badge <b>« Annulée »</b> apparaît dans l'appli avec le motif.</li>
+  </ul>
+
+  <!-- 8 -->
+  <h2 id="souci">8. En cas de souci</h2>
+  <ul class="liste">
+    <li><b>« Numéro inconnu »</b> : le club n'a pas ce numéro, ou pas sous cette forme. Préviens le secrétaire pour qu'il l'ajoute.</li>
+    <li><b>« Votre session a expiré »</b> : retape simplement ton numéro.</li>
+    <li><b>L'appli n'a pas changé</b> alors que le club annonce une nouveauté : ferme l'appli et rouvre-la, parfois deux fois. Le numéro de version est écrit tout en bas du profil.</li>
+    <li><b>Un doute, une question ?</b> Écris-la dans la discussion de la sortie, ou demande à un responsable du club lors d'une sortie.</li>
+  </ul>
+
+  <p class="pied">Les noms et les sorties des captures sont des exemples : dans l'appli, tu verras les vraies sorties et les vrais adhérents du club.</p>
+</main>
+
+</body></html>

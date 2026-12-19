@@ -44,7 +44,7 @@
     <rect x="40" y="84" width="44" height="44" rx="10" fill="#c0392b"/>
     <text x="62" y="114" text-anchor="middle" font-size="22" fill="#fff">🚵</text>
     <text x="96" y="104" font-size="16" font-weight="600" fill="#111827">Installer l'appli ?</text>
-    <text x="96" y="124" font-size="14" fill="#6b7280">Sorties VTT</text>
+    <text x="96" y="124" font-size="14" fill="#6b7280">Corbas VTT</text>
     <text x="110" y="190" text-anchor="middle" font-size="17" fill="#1a73e8">Annuler</text>
     <rect x="166" y="164" width="92" height="40" rx="20" fill="none" stroke="#c0392b" stroke-width="4"/>
     <text x="212" y="190" text-anchor="middle" font-size="17" font-weight="700" fill="#1a73e8">Installer</text>

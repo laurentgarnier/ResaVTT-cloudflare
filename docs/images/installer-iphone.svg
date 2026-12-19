@@ -51,7 +51,7 @@
     <text x="226" y="100" text-anchor="middle" font-size="18" font-weight="700" fill="#007aff">Ajouter</text>
     <rect x="40" y="130" width="54" height="54" rx="12" fill="#c0392b"/>
     <text x="67" y="166" text-anchor="middle" font-size="26" fill="#fff">🚵</text>
-    <text x="108" y="164" font-size="17" fill="#111827">Sorties VTT</text>
+    <text x="108" y="164" font-size="17" fill="#111827">Corbas VTT</text>
     <text x="145" y="256" text-anchor="middle" font-size="20" font-weight="700" fill="#1f2937">Touchez « Ajouter »</text>
     <text x="145" y="282" text-anchor="middle" font-size="17" fill="#374151">en haut à droite : c'est fini !</text>
   </g>

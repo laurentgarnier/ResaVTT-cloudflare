@@ -45,9 +45,9 @@ Cela permet de retrouver l'appli comme les autres, avec une icône, sans cherche
 
   ![Installer l'appli sur Android, avec Chrome](images/installer-android.png)
 
-Ensuite, ouvrez toujours l'appli depuis cette nouvelle icône, le logo du club, nommée « Sorties VTT » :
+Ensuite, ouvrez toujours l'appli depuis cette nouvelle icône, le logo du club, nommée « Corbas VTT » :
 
-![L'icône « Sorties VTT » sur l'écran d'accueil du téléphone](images/ecran-accueil.png)
+![L'icône « Corbas VTT » sur l'écran d'accueil du téléphone](images/ecran-accueil.png)
 
 **4) S'inscrire à une sortie**
 
