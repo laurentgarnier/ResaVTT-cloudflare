@@ -1,6 +1,6 @@
 # Mise en production « mobileapp » (appli autonome)
 
-*03/12/2026. Un seul code (ce dépôt, ResaVTT-cloudflare = dépôt de développement), trois environnements :*
+*03/12/2026, mis à jour le 19/12/2026 (prod en version 57). Schéma de déploiement : `README.md`. Un seul code (ce dépôt, ResaVTT-cloudflare = dépôt de développement), trois environnements :*
 
 | | Essai (bêta-testeurs) | Dev | Prod |
 |---|---|---|---|
@@ -10,8 +10,8 @@
 | Base D1 / KV | `resavtt-essai` | `resavtt-dev` | `mobileapp` / `mobileapp-traces` |
 | Adhérents | fichier Google (passerelle) | **dans la base** (faux adhérents) | **dans la base**, gérés dans ⚙ Admin → Adhérents |
 | Mails | passerelle, mode essai | Google ou Brevo, tous redirigés vers `MAIL_ESSAI` | Google ou Brevo, aux vrais destinataires |
-| Tic horaire | déclencheur Apps Script | à la main : `npm run cf:dev:tic` | tâche planifiée Cloudflare (`5 * * * *`) |
-| Publier | `cf:deployer`, `cf:site` | `cf:deployer:dev`, `cf:site:dev` | `cf:deployer:prod`, `cf:site:prod` |
+| Tic horaire | déclencheur Apps Script | à la main : `npm run cf:dev:tic` | tâches planifiées Cloudflare (`5 * * * *` et `10 * * * *`) |
+| Publier | `cf:deployer`, `cf:site` | `cf:deployer:dev`, `cf:site:dev` | `cf:deployer:prod`, `cf:site:prod`, puis `prod:sauvegarder` |
 
 L'appli choisit son API selon l'adresse où elle est ouverte (`site/sorties/config.js`). L'essai reste tel quel tant que
 les bêta-testeurs jouent : rien de ce qui suit ne le touche. Le code de prod est sauvegardé sur

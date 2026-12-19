@@ -2,6 +2,10 @@
 
 *Version 0.4, du 18/11/2026. Intègre les évolutions demandées pendant la réalisation du prototype : liens directs vers le week-end, météo en mm et km/h, conservation d'un mois, statistiques, mises en page et thèmes à l'essai ; puis rappels par récurrence, partage sur WhatsApp, nom et logo du club, thèmes contrastés et espacement « Aéré », mise à jour automatique de l'appli installée. Remplace la version 0.3.*
 
+> **Mise à jour du 19/12/2026.** Ce document décrit l'appli jusqu'à fin novembre 2026. La prod tourne depuis sur Cloudflare
+> en appli autonome (adhérents dans la base) ; les fonctions ajoutées ensuite (remorque, adhérents gérés dans l'appli,
+> dates à retenir, conseil d'administration, fréquentation) sont décrites dans `docs/superpowers/specs/`. Vue d'ensemble : `README.md`.
+
 Légende des marquages :
 - **[décidé]** : validé par l'association.
 - **[choix du rédacteur]** : proposition non tranchée, à valider.

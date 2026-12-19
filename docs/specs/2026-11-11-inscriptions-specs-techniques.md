@@ -2,6 +2,10 @@
 
 *Version 0.3 du 18/11/2026. À lire avec les spécifications fonctionnelles v0.4.*
 
+> **Mise à jour du 19/12/2026.** Ce document décrit l'appli jusqu'à fin novembre 2026. La prod tourne depuis sur Cloudflare
+> en appli autonome (adhérents dans la base) ; les fonctions ajoutées ensuite (remorque, adhérents gérés dans l'appli,
+> dates à retenir, conseil d'administration, fréquentation) sont décrites dans `docs/superpowers/specs/`. Vue d'ensemble : `README.md`.
+
 Les mentions **[décidé]** signalent ce que l'association a validé. Les mentions **[choix du rédacteur]** sont des propositions argumentées, que le développeur peut remettre en cause.
 
 ---

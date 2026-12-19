@@ -1,4 +1,8 @@
-# Mise en place
+# Mise en place (appli d'origine, tout Google)
+
+> **Historique.** Ce document décrit l'installation de l'appli d'origine : serveur Apps Script, données dans Google
+> Sheets, site sur GitHub Pages. La prod de Corbas VTT ne l'utilise plus : elle tourne sur Cloudflare, voir
+> [docs/MISE-EN-PROD.md](docs/MISE-EN-PROD.md) et le [README](README.md). La partie « Logo du club » reste valable.
 
 Deux façons d'installer l'appli :
 

@@ -1,5 +1,9 @@
 # Démonstration au CA : scénario (environ 10 minutes)
 
+> **Historique.** Scénario de la démonstration de l'appli d'origine (serveur Apps Script) au conseil d'administration.
+> Pour une démonstration aujourd'hui : l'environnement de dev (`resavtt-dev-site.lologar69.workers.dev/sorties/`) ou
+> le serveur local (`node outils/serveur-dev.js`) ; voir le README.
+
 **Matériel :** votre téléphone (appli installée), un PC branché au vidéoprojecteur, votre boîte mail et WhatsApp ouverts sur le téléphone.
 
 **La veille ou le matin même :** dans l'éditeur Apps Script, exécuter `chargerDonneesDemo` pour que les sorties et les inscriptions correspondent à la semaine en cours. Le jeu de démonstration contient un créneau le samedi matin, un le samedi après-midi et un le dimanche matin, avec rendez-vous à PDL. Ensuite, se reconnecter sur le téléphone et sur le PC : le rechargement efface les sessions.
