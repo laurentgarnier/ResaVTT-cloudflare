@@ -16,3 +16,6 @@ passerelle/.clasp.json
 
 # Listes d'adhérents exportées (numéros, adresses) : jamais dans le dépôt
 *.csv
+
+# Exports HTML générés des specs (lourds) : la source .md est suivie
+docs/specs/*.html
